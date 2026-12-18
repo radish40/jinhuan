@@ -203,8 +203,9 @@ function professionPanel(s,compact=false){
     tip=roleOf(s).talent.text
   }else if(s.role==='reaper'){
     line='灵魂 '+f.souls+' / 9　亡者 '+f.dead+'　随从 '+f.army.length+' / 3'
-    controls=spirits.map((name,i)=>button('summon','召'+name,i,'',blocked||!f.souls||f.army.length>=3)).join('')
-    controls+=f.army.map(({kind,life},i)=>button('bury','献祭 '+spirits[kind]+' · 余 '+life+' 次',i,'',blocked)).join('')
+    const summons=spirits.map((name,i)=>button('summon',`<span class="summon-short">召${name}</span><span class="summon-full">召唤${name}</span>`,i,'summon-action',blocked||!f.souls||f.army.length>=3)).join('')
+    const sacrifices=f.army.map(({kind,life},i)=>button('bury',`<span class="bury-label">献祭 ${spirits[kind]}</span> <small>余 ${life} 次</small>`,i,'bury-action',blocked)).join('')
+    controls=`<div class="summon-actions">${summons}</div>${sacrifices?`<div class="bury-actions">${sacrifices}</div>`:''}`
     tip='每回合可用 1 魂召唤或免费献祭。回合末骷髅、怨灵各打 1 伤，傀儡加 3 甲。行动两次或献祭后返 1 魂，并依次对应 1 伤、1 毒、3 甲。'
   }
   if(s.awake)tip+=' '+s.awake+' · '+awakenings[s.role].find(([name])=>name===s.awake)?.[1]
@@ -295,7 +296,7 @@ function battle(s,illustrated,artPreview,backdrop,opening){
     return `<details class="battle-stack"><summary class="battle-pile" data-pile="${kind}"><i></i>${label} <b data-battle-count="${kind}">${ids.length}</b></summary>
       <ul aria-label="${label}堆">${peek}${list.join('')||'<li>空</li>'}</ul></details>`
   }
-  const career=`<div class="battle-career" data-career="${s.role}" aria-label="${roleOf(s).name}职业操作">${professionPanel(s,true)}${wager(s,true)}</div>`
+  const career=`<div class="battle-career" data-career="${s.role}" aria-label="${roleOf(s).name}职业操作"><b class="reference-skill-title">职业技能</b>${professionPanel(s,true)}${wager(s,true)}</div>`
   const handControl=`<div class="battle-hand" tabindex="0" aria-label="手牌，可横向滚动">${hand}</div>`
   const draw=pile('draw','抽牌',f.pile),discard=pile('discard','弃牌',f.discard)
   const centeredEnergy=artPreview&&isPixel()
@@ -699,6 +700,12 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
       illustrated=true
       if(s.role==='berserker')s.fight.fury=4
       if(s.role==='reaper')s.fight.souls=3
+      if(s.role==='reaper'&&demo.reference){
+        s.fight.souls=2
+        s.fight.dead=1
+        s.fight.army=[{kind:0,life:1},{kind:1,life:1}]
+        s.fight.hand=[412,404,401,297]
+      }
       if(s.role==='alchemist')s.fight.mix=[0,1]
       if(s.role==='gambler')s.fight.hand[0]=2
       keepOpening(initialDemoTape)

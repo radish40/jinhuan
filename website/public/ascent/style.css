@@ -831,6 +831,9 @@ article:has(.last-bet){background:linear-gradient(150deg,#401b1c,#141519 65%)}
   border:0;background:none;border-radius:0;font-size:12px;
 }
 .battle-career .profession>div,.battle-career .bankroll>div{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.reference-skill-title,.summon-full,.reference-round{display:none}
+.profession .summon-actions,.profession .bury-actions{display:contents}
+.profession .bury-action small{color:inherit;font:inherit;letter-spacing:normal}
 .battle-career .profession button,.battle-career :is(.fury,.bankroll,.wager) button{min-height:34px;margin:0;padding:3px 7px;font-size:12px}
 .battle-career :is(.fury,.wager) p{flex:1 0 100%;font-size:11px;line-height:1.35;margin:0}
 .battle-career .profession details{position:relative}

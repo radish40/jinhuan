@@ -52,6 +52,7 @@ function mechanismHtml(run,state){
 export function battleCompany(run,painted){
   return `<div class="battle-company" data-company>${run.fight.army.map((unit,i)=>companion(unit,i,painted)).join('')}</div>`
 }
+function roundLabel(turn,hand){return `第 ${turn} 回合 · 手牌 ${hand} 张`}
 export function battleHud(run,name,painted,overhead=false,mobileEnergy=''){
   const state=battleState(run),job=roleOf(run)
   if(!state)return ''
@@ -60,7 +61,7 @@ export function battleHud(run,name,painted,overhead=false,mobileEnergy=''){
   const ticker=`<div class="battle-ticker" role="status" aria-live="polite" data-ticker>第 ${state.turn} 回合</div>`
   if(overhead)return `<div class="battle-hud overhead-hud">
     ${combatant('hero',job.name,state.player,state.playerMax,state.block,statuses(state,'hero'),heroAction)}
-    <div class="battle-hud-center">${ticker}${mobileEnergy}</div>
+    <div class="battle-hud-center">${ticker}<span class="reference-round">${roundLabel(state.turn,state.hand.length)}</span>${mobileEnergy}</div>
     ${combatant('enemy',name,state.enemy,state.enemyMax,state.armor,statuses(state,'enemy'),enemyIntent)}
   </div>`
   return `<div class="battle-hud">${combatant('hero',job.name,state.player,state.playerMax,state.block,statuses(state,'hero'))}
@@ -99,6 +100,8 @@ function renderState(stage,run,state){
     if(company.innerHTML!==html)company.innerHTML=html
   }
   const table=stage.closest('main')
+  const round=stage.querySelector('.reference-round')
+  if(round)round.textContent=roundLabel(state.turn,state.hand.length)
   const values={draw:state.draw,discard:state.discard,hand:state.hand.length,energy:state.energy}
   for(const [name,value] of Object.entries(values)){
     for(const el of table?.querySelectorAll(`[data-battle-count="${name}"]`)||[])el.textContent=value

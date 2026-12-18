@@ -1,47 +1,118 @@
-/* Opt-in lab-only portrait layout: two opposing actors, no first-person art. */
+/* Mobile portrait reference: 900 × 1748. The art, HP, skills and piles are live. */
 @media (orientation:portrait) and (max-width:720px){
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas{
+  --mobile-actor-height:clamp(82px,40vw,216px);--reference-edge:clamp(10px,2.45vw,18px);
+  --reference-ui:#273a44;--reference-border:#657678;--reference-ink:#efe7d4;
+  --hero-x:28%;--enemy-x:72%;
+ }
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .battle-menu-toggle{
+  left:var(--reference-edge);top:calc(env(safe-area-inset-top,0px) + 7px);
+  width:clamp(46px,12vw,76px);min-height:40px;background:var(--reference-ui);border:1px solid var(--reference-border);border-radius:5px
+ }
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas>.relic-ribbon{
+  top:calc(env(safe-area-inset-top,0px) + 7px);right:var(--reference-edge)
+ }
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas>.relic-ribbon button{
+  min-height:40px;background:var(--reference-ui);border:1px solid var(--reference-border);border-radius:5px
+ }
  :host([data-battle-focus]) .portrait-lab .battle-zone{
-  display:grid;isolation:isolate;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
-  grid-template-rows:auto var(--mobile-actor-height);align-items:stretch;align-content:center;
-  gap:3px 8px;padding:102px 12px 4px;min-height:0
+  display:grid;isolation:isolate;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  grid-template-rows:auto var(--mobile-actor-height) auto;
+  align-content:start;gap:5px clamp(22px,10.5vw,65px);
+  padding:clamp(102px,35vw,175px) max(8px,9.4%) 5px;min-height:0
  }
  :host([data-battle-focus]) .portrait-lab .battle-canvas .overhead-hud,
  :host([data-battle-focus]) .portrait-lab .battle-actors{display:contents}
- .portrait-lab .battle-canvas .battle-readout{align-self:start;justify-self:center;width:min(100%,140px);z-index:2}
- .portrait-lab .battle-canvas .battle-readout.hero{grid-area:1/1;align-self:start}
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .battle-hud-center{
+  top:49px;left:var(--reference-edge);width:52%;z-index:2;gap:1px
+ }
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .battle-ticker{
+  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)
+ }
+ .portrait-lab .reference-round{display:block;font-size:11px;color:var(--reference-ink);text-shadow:0 1px 2px #24373e}
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .mobile-battle-energy{
+  display:none
+ }
+ .portrait-lab .battle-canvas .battle-readout{
+  align-self:start;justify-self:stretch;width:100%;max-width:190px;z-index:2;
+  border:1px solid var(--reference-border);border-radius:6px;background:var(--reference-ui);padding:4px 6px
+ }
+ .portrait-lab .battle-canvas .battle-readout.hero{grid-area:1/1}
  .portrait-lab .battle-canvas .battle-readout.enemy{grid-area:1/2}
- .portrait-lab .battle-canvas .battle-label{justify-content:space-between}
- .portrait-lab .battle-canvas .battle-mechanism{justify-content:flex-start}
- .portrait-lab .battle-canvas .battle-intent{text-align:left}
- .portrait-lab .battle-canvas .battle-intent small{display:inline;margin-right:3px}
+ .portrait-lab .battle-canvas .battle-label{justify-content:space-between;min-height:16px}
+ .portrait-lab .battle-canvas .battle-gauge{height:17px}
+ .portrait-lab .battle-canvas .battle-gauge [data-life]{font-size:10px}
+ .portrait-lab .battle-canvas .battle-mechanism,.portrait-lab .battle-canvas .battle-conditions{justify-content:flex-start}
+ .portrait-lab .battle-canvas .overhead-hud .battle-intent{
+  text-align:left;border:0;background:none;box-shadow:none;padding:1px 0;color:#efd5bf
+ }
+ .portrait-lab .battle-canvas .battle-intent small{display:none}
  .portrait-lab .battle-canvas .battle-actors .arena-unit{
-  position:relative;left:auto;right:auto;bottom:auto;translate:none;
-  min-width:0;width:100%;height:100%;max-height:none;align-self:end
+  position:relative;inset:auto;translate:none;align-self:end;min-width:0;width:100%;height:100%;max-height:none
  }
  .portrait-lab .battle-canvas .battle-actors .arena-unit.hero{grid-area:2/1}
  .portrait-lab .battle-canvas .battle-actors .arena-unit.enemy{grid-area:2/2;left:auto}
  .portrait-lab .battle-canvas .battle-actors .arena-portrait{width:100%;height:100%;object-fit:contain}
  .portrait-lab .battle-canvas .battle-actors .arena-unit::before{max-width:60%;bottom:0}
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .battle-actors .battle-company{
+  grid-area:3/1;position:relative;inset:auto;translate:none;z-index:2;align-self:start;justify-self:center;
+  display:flex;flex-direction:row;align-items:center;justify-content:center;
+  width:100%;gap:clamp(3px,2vw,11px)
+ }
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .battle-company:empty{display:none}
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .battle-company .battle-follower{width:clamp(26px,8.1vw,49px)}
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .battle-follower img{height:clamp(27px,8.5vw,49px)}
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .battle-follower em{display:none}
  .portrait-lab .battle-canvas .combat-painting{object-position:47% center}
  :host([data-battle-focus]) .portrait-lab .battle-canvas .battle-table{
-  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;
-  gap:2px 5px;padding:3px 7px 3px;background:#293741eb;border-top:1px solid #89978357
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;
+  grid-template-rows:auto auto auto minmax(39px,1fr);min-height:34dvh;
+  gap:4px 7px;padding:4px var(--reference-edge) max(8px,1.7dvh);
+  background:var(--reference-ui);border-top:1px solid var(--reference-border)
  }
- .portrait-lab .battle-canvas .battle-career{grid-column:1/-1;grid-row:1;margin:0;padding:0 1px 2px}
- .portrait-lab .battle-career :is(.profession,.bankroll,.wager,.fury){line-height:1.25}
- .portrait-lab .battle-career :is(.profession,.bankroll,.wager,.fury) button{min-height:32px}
+ :host([data-battle-focus]) .portrait-lab .battle-canvas .battle-career{
+  grid-area:1/1/2/-1;display:block;margin:0;padding:2px 0 5px;border-bottom:1px solid var(--reference-border)
+ }
+ .portrait-lab .battle-career .reference-skill-title{display:block;float:left;font-size:11px;color:#e8dac1;padding:0 5px 3px 0}
+ .portrait-lab .battle-canvas .battle-career :is(.profession,.bankroll,.wager,.fury){line-height:1.2}
+ .portrait-lab .battle-canvas .battle-career .profession{display:block}
+ .portrait-lab .battle-career .profession>b{display:block;min-height:18px;text-align:right;font-size:10px;color:#e8dac1}
+ .portrait-lab .battle-career .profession>div{display:flex;align-items:stretch;gap:4px;flex-wrap:wrap}
+ .portrait-lab .battle-career :is(.profession,.bankroll,.wager,.fury) button{min-height:30px}
+ .portrait-lab .battle-career :is(.summon-actions,.bury-actions){display:flex;gap:3px;flex:1 0 auto}
+ .portrait-lab .battle-career .summon-short{display:none}
+ .portrait-lab .battle-career .summon-full{display:inline}
+ .portrait-lab .battle-career .bury-action small{display:block;font-size:8px;opacity:.88}
+ .portrait-lab .battle-career .bury-action{background:#50383c;color:#f0ddcd}
+ .portrait-lab .battle-career :is(.summon-action,.bury-action){flex:1;padding-inline:3px;font-size:10px}
  .portrait-lab .battle-canvas :is(.combat-controls,.combat-left,.combat-right){display:contents}
- :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .combat-controls .battle-hand{grid-area:2/1/3/-1;--card-width:93px;--card-height:106px}
- :host([data-battle-focus]) .portrait-lab .combat-left .battle-stack{grid-area:3/2}
- :host([data-battle-focus]) .portrait-lab .combat-right .battle-stack{grid-area:3/3}
- :host([data-battle-focus]) .portrait-lab .combat-controls .battle-turn-controls{grid-area:3/1}
- .portrait-lab .combat-right .battle-forecast{display:none}
- .portrait-lab .battle-canvas .battle-pile{min-height:36px}
- .portrait-lab .battle-canvas .battle-pile i{margin-right:1px}
- /* Long-form card inspection keeps the existing lift behavior. */
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .combat-controls .battle-hand{
+  grid-area:3/1/4/-1;--card-width:calc((100vw - var(--reference-edge)*2 - 12px)/4);--card-height:clamp(74px,25vw,132px);padding:3px 0 3px;height:calc(var(--card-height) + 6px)
+ }
+ .portrait-lab .battle-canvas .battle-hand .cards{gap:4px;margin-top:0}
+ .portrait-lab .battle-canvas .battle-hand .card{padding:5px 5px 6px;grid-template-rows:24px minmax(0,1fr)}
+ .portrait-lab .battle-canvas .battle-hand .card-head{margin-left:17px}
+ .portrait-lab .battle-canvas .battle-hand .card-title b{font-size:11px}
+ .portrait-lab .battle-canvas .battle-hand .cost{--pin:24px;top:calc(50% - 12px)}
+ :host([data-battle-focus]) .portrait-lab .combat-controls .battle-turn-controls{grid-area:2/2;justify-self:end}
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .battle-end{min-height:37px;border:1px solid #9ca08f;background:#1d303a;color:#edebd9}
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .battle-end.ready{background:#e7d5a9;color:#20252d}
+ :host([data-battle-focus]) .portrait-lab .combat-right .battle-stack{grid-area:4/2;justify-self:start}
+ .portrait-lab .combat-right .battle-pile{min-height:26px}
+ /* The original mock keeps the two piles together beneath the hand. */
+ :host([data-battle-focus]) .portrait-lab .combat-left .battle-stack{grid-area:4/1;justify-self:end}
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .combat-energy-center{
+  display:flex;grid-area:2/1;justify-content:start;margin:0 0 0 8px
+ }
+ .portrait-lab .combat-energy-center .battle-energy-value{display:none}
+ .portrait-lab .battle-canvas .combat-energy-center .battle-orb-group{min-width:0;padding:0;background:none}
+ .portrait-lab .combat-energy-center .battle-orbs i{width:clamp(10px,3vw,16px);height:clamp(10px,3vw,16px)}
+ .portrait-lab .battle-canvas .battle-stack .battle-pile{min-height:27px}
  .portrait-lab .arena-confirm-target{touch-action:manipulation}
 }
 @media (orientation:portrait) and (max-width:720px) and (max-height:640px){
- :host([data-battle-focus]) .portrait-lab .battle-zone{padding:102px 8px 3px;gap:2px 5px}
- :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .combat-controls .battle-hand{--card-width:84px;--card-height:94px}
+ :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas{--mobile-actor-height:clamp(64px,17dvh,96px)}
+ :host([data-battle-focus]) .portrait-lab .battle-zone{padding-top:92px;gap:3px 15px}
+ :host([data-battle-focus]) .portrait-lab .battle-canvas .battle-table{padding-bottom:6px;grid-template-rows:auto auto auto minmax(29px,1fr)}
 }
