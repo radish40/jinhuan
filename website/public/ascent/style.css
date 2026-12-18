@@ -716,6 +716,9 @@ article:has(.last-bet){background:linear-gradient(150deg,#401b1c,#141519 65%)}
 .battle-hand .card:enabled{outline:1px solid #9dc2b591;outline-offset:-1px}
 .battle-hand .card:enabled:is(:hover,:focus-visible){position:relative;z-index:3;rotate:0deg;translate:0 -5px;outline:2px solid #c6ede4;outline-offset:-2px}
 .battle-hand .card[data-low-energy="true"] .cost{border-color:#c77e77;color:#ffc8b1;background:#472b37}
+.battle-hand .card[data-act="inspectHand"] .card-head{opacity:.82}
+.hand-preview .hand-inspect-notice{color:#faad9f;font-weight:700}
+.pixel-preview .hand-preview .hand-inspect-notice,.roses-preview .hand-preview .hand-inspect-notice{color:#713739}
 .battle-hand .card.hand-dragging{opacity:.50}
 .hand-preview{position:fixed;translate:-50% 0;z-index:20;box-sizing:border-box;width:min(233px,calc(100vw - 16px));max-height:45vh;overflow:hidden;
   padding:8px 11px;border:1px solid #aa8964;border-radius:7px;background:#211923f5;color:#ffebc8;box-shadow:0 6px 18px #100d18be;pointer-events:none}

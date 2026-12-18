@@ -23,8 +23,6 @@
   inset-inline-start:calc(env(safe-area-inset-left,0px) + 4px);
   min-width:48px;min-height:44px;padding:0 9px;border:0;background:#283943e8;color:#f1efe1;font-size:12px
 }
-:host([data-battle-focus]) .combat-hand-tools{min-height:29px}
-:host([data-battle-focus]) .combat-hand-tools button{min-height:28px}
 .combat-menu{
   width:min(100% - 24px,440px);max-height:calc(100dvh - 24px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
   margin:auto;padding:13px;color:#f1efe3;background:#26363e;border:1px solid #63716e;border-radius:9px;overflow:auto;overscroll-behavior:contain

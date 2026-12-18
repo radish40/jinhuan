@@ -1,16 +1,8 @@
-// Hand inspection and pointing reuse the same play button as clicks and keyboard input.
-export function syncHandFold(panel){
-  const button=panel.querySelector('[data-hand-fold]'),hand=panel.querySelector('#ascent-hand')
-  if(!button||!hand)return
-  const folded=panel.hasAttribute('data-hand-folded')
-  button.textContent=folded?'展开手牌':'收起手牌'
-  button.setAttribute('aria-expanded',String(!folded))
-  hand.inert=folded
-}
-
+// An inspect-only card is selectable, but cannot arm a target or issue a play.
 export function bindBattleHand(panel){
   const doc=panel.ownerDocument
   const cardAt=target=>target?.closest?.('.illustrated .battle-hand .card')
+  const canPlay=card=>card?.dataset.act==='play'&&!card.disabled
   let preview,held,drag,press,selection,cancelClick=false
   function clearPreview(animated=true){
     const previous=preview
@@ -27,8 +19,10 @@ export function bindBattleHand(panel){
     const {card,arena,target,ticker,label}=selection
     card.classList.remove('hand-selected')
     card.setAttribute('aria-pressed','false')
-    target.closest('.arena-unit').classList.remove('aimed-at')
-    target.hidden=true
+    if(target){
+      target.closest('.arena-unit').classList.remove('aimed-at')
+      target.hidden=true
+    }
     delete arena.dataset.aim
     ticker.textContent=label
     selection=null
@@ -36,23 +30,27 @@ export function bindBattleHand(panel){
   function select(card){
     clearSelection()
     const arena=panel.querySelector('.ascent-arena')
-    const target=arena?.querySelector(`[data-confirm-target="${card.dataset.aim}"]`)
-    if(!target)return
+    if(!arena)return
+    const target=canPlay(card)?arena.querySelector(`[data-confirm-target="${card.dataset.aim}"]`):null
+    if(canPlay(card)&&!target)return
     const ticker=arena.querySelector('[data-ticker]')
     selection={card,arena,target,ticker,label:ticker.textContent}
     card.classList.add('hand-selected')
     card.setAttribute('aria-pressed','true')
-    arena.dataset.aim=card.dataset.aim
-    target.closest('.arena-unit').classList.add('aimed-at')
-    target.hidden=false
-    ticker.textContent=`已选「${card.querySelector('.card-title b').textContent}」 · 点目标或再次点牌确认`
-    if(arena.classList.contains('battle-canvas'))inspect(card)
+    if(target){
+      arena.dataset.aim=card.dataset.aim
+      target.closest('.arena-unit').classList.add('aimed-at')
+      target.hidden=false
+    }
+    const name=card.querySelector('.card-title b').textContent
+    ticker.textContent=target?`已选「${name}」 · 点目标或再次点牌确认`:`「${name}」 · 能量不足，仅可查看`
+    if(!target||arena.classList.contains('battle-canvas'))inspect(card)
   }
   function playSelected(){
     const card=selection?.card
     clearSelection()
     clearPreview()
-    if(card?.isConnected&&!card.disabled){
+    if(card?.isConnected&&canPlay(card)){
       card.focus({preventScroll:true})
       card.click()
     }
@@ -79,6 +77,12 @@ export function bindBattleHand(panel){
         description.className='description'
         description.textContent=card.dataset.rule
         rules.prepend(description)
+      }
+      if(rules&&card.dataset.act==='inspectHand'){
+        const notice=doc.createElement('small')
+        notice.className='hand-inspect-notice'
+        notice.textContent='能量不足 · 不能打出'
+        rules.append(notice)
       }
       preview.append(replica)
     }else{
@@ -136,7 +140,7 @@ export function bindBattleHand(panel){
     if(!press||e.pointerId!==press.pointer)return
     if(!drag&&Math.hypot(e.clientX-press.x,e.clientY-press.y)<8)return
     clearTimeout(held);clearPreview()
-    if(press.touch||press.card.disabled)return
+    if(press.touch||!canPlay(press.card))return
     if(!drag){
       clearSelection()
       const {card,arena}=press
@@ -159,7 +163,7 @@ export function bindBattleHand(panel){
     if(e.pointerId!==press?.pointer)return
     const use=drag&&point(e.clientX,e.clientY)?drag.card:null
     cancelDrag()
-    if(use?.isConnected&&!use.disabled){
+    if(use?.isConnected&&canPlay(use)){
       clearPreview()
       use.click()
     }
@@ -171,27 +175,26 @@ export function bindBattleHand(panel){
       return
     }
     if(panel.hasAttribute('data-resolving'))return
-    if(e.target.closest?.('[data-hand-fold]')){
-      e.preventDefault();e.stopImmediatePropagation()
-      clearPreview();clearSelection()
-      panel.toggleAttribute('data-hand-folded')
-      syncHandFold(panel)
-      return
-    }
-    clearPreview()
     if(e.target.closest?.('[data-confirm-target]')){
+      clearPreview()
       e.preventDefault();e.stopImmediatePropagation()
       if(selection?.target===e.target.closest('[data-confirm-target]'))playSelected()
       return
     }
     const card=cardAt(e.target)
     if(!e.isTrusted||!card||card.disabled){
+      clearPreview()
       clearSelection()
       return
     }
     e.preventDefault();e.stopImmediatePropagation()
-    if(selection?.card===card)playSelected()
-    else select(card)
+    if(selection?.card===card){
+      if(canPlay(card))playSelected()
+      else if(!preview)inspect(card)
+    }else{
+      clearPreview()
+      select(card)
+    }
   }
   const key=e=>{if(e.key==='Escape'&&(drag||preview||selection)){e.preventDefault();e.stopPropagation();cancelDrag();clearPreview();clearSelection()}}
   const beginInspect=e=>{if(e.pointerType==='mouse'&&!selection&&cardAt(e.target)!==cardAt(e.relatedTarget))inspect(cardAt(e.target))}

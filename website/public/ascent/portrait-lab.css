@@ -46,7 +46,6 @@
  .portrait-lab .combat-right .battle-turn-controls{grid-area:3/4}
  .portrait-lab .combat-right .battle-skip{right:7px;bottom:61px}
  .portrait-lab .combat-right .battle-forecast{display:none}
- .portrait-lab .combat-hand-tools{grid-area:4/1/5/-1}
  .portrait-lab .battle-canvas .battle-pile{min-height:36px}
  .portrait-lab .battle-canvas .battle-pile i{margin-right:1px}
  /* Long-form card inspection keeps the existing lift behavior. */
@@ -56,6 +55,4 @@
  :host([data-battle-focus]) .portrait-lab .battle-zone{grid-template-rows:auto minmax(73px,1fr) minmax(65px,1fr);padding-inline:8px;gap:2px 5px}
  .portrait-lab .battle-canvas .combat-controls .battle-hand{--card-width:84px;--card-height:94px}
  .portrait-lab .battle-canvas .battle-actors .arena-portrait{height:100%;max-height:min(14dvh,76px)}
- .portrait-lab .battle-canvas .combat-hand-tools{min-height:22px}
- .portrait-lab .battle-canvas .combat-hand-tools button{min-height:22px}
 }

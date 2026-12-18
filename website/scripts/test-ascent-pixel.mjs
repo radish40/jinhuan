@@ -43,4 +43,11 @@ assert.doesNotMatch(drawnOpponent(practiceState,'roses'),/data-mirror-portrait/)
 const canvas=withEdition('pixel',()=>battleStage(practiceState,true,0,{supplies:'',content:'<section class="battle-career"></section>'}))
 assert.match(canvas,/class="battle-hud overhead-hud"/)
 assert.match(canvas,/data-fighter="hero".*class="battle-gauge.*data-mechanism.*data-conditions.*data-fighter="enemy".*class="battle-gauge.*class="battle-intent".*data-conditions.*class="battle-actors".*class="battle-career"/s)
+practiceState.fight.hand=[2]
+practiceState.fight.energy=0
+const unaffordable=face(2,0,'play',true,false,1,practiceState,true)
+assert.match(unaffordable,/data-act="inspectHand"/)
+assert.match(unaffordable,/aria-description="能量不足，仅可查看。/)
+assert.doesNotMatch(unaffordable,/\sdisabled(?:\s|>)/)
+assert.match(face(2,0,'play',true,false,1,practiceState,false),/\sdisabled>/,'direct-play text mode still disables unaffordable cards')
 console.log(`${hashes.size} unique illustrated pixel cards, all 7 careers, 4 battle scenes; pixel is the game default and other editions remain distinct.`)

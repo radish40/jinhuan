@@ -12,7 +12,7 @@ import {burstDamage,debtCost,forecast,paths,canExchange,eventCard,drainGain,limi
 
 import {captureBattle} from './combat-events.js'
 import {playBattlePresentation,presentationLabels} from './battle-view.js'
-import {bindBattleHand,syncHandFold} from './battle-hand.js'
+import {bindBattleHand} from './battle-hand.js'
 import {gameWindow} from '../game-window.js'
 import {relicPicture,lootInfo,ownedLoot,newLoot,relicRibbon,receivedLoot,inventoryPanel,openingReport} from './relic-view.js'
 
@@ -90,8 +90,10 @@ export function face(id,i,action,disabled=false,compare=false,cost,state,selecta
     const offense=isAttack(c)||outcomes.some(x=>x.hit||x.armor||x.poison)||/中毒|易伤|虚弱|敌人跳过/.test(c.template)
     const fan=Math.max(-3,Math.min(3,i-(f.hand.length-1)/2))
     const exhausted=cost==='X'?!f.energy:f.energy<cost
-    return `<button type="button" class="${cls}" ${traits} data-act="play" data-i="${i}" data-aim="${offense?'enemy':'hero'}"
-      data-rule="${attribute(c.text)}" aria-description="${attribute(c.text)}"${selectable?' aria-pressed="false"':''} data-low-energy="${exhausted}" style="${palette}--card-angle:${fan*1.65}deg;--card-rise:${Math.abs(fan)*2}px" ${disabled?'disabled':''}>${copy}</button>`
+    const inspectOnly=selectable&&disabled&&exhausted
+    const description=inspectOnly?`能量不足，仅可查看。${c.text}`:c.text
+    return `<button type="button" class="${cls}" ${traits} data-act="${inspectOnly?'inspectHand':'play'}" data-i="${i}" data-aim="${offense?'enemy':'hero'}"
+      data-rule="${attribute(c.text)}" aria-description="${attribute(description)}"${selectable?' aria-pressed="false"':''} data-low-energy="${exhausted}" style="${palette}--card-angle:${fan*1.65}deg;--card-rise:${Math.abs(fan)*2}px" ${disabled&&!inspectOnly?'disabled':''}>${copy}</button>`
   }
   return action?`<button type="button" class="${cls}" ${traits} style="${palette}" data-act="${action}" data-i="${i}" ${disabled?'disabled':''}>${copy}</button>`:
     `<span class="${cls}" ${traits} style="${palette}">${copy}</span>`
@@ -294,7 +296,7 @@ function battle(s,illustrated,artPreview,backdrop,opening){
       <ul aria-label="${label}堆">${peek}${list.join('')||'<li>空</li>'}</ul></details>`
   }
   const career=`<div class="battle-career" data-career="${s.role}" aria-label="${roleOf(s).name}职业操作">${professionPanel(s,true)}${wager(s,true)}</div>`
-  const handControl=`<div class="battle-hand"${artPreview?' id="ascent-hand"':''} tabindex="0" aria-label="手牌，可横向滚动">${hand}</div>`
+  const handControl=`<div class="battle-hand" tabindex="0" aria-label="手牌，可横向滚动">${hand}</div>`
   const draw=pile('draw','抽牌',f.pile),discard=pile('discard','弃牌',f.discard)
   const centeredEnergy=artPreview&&isPixel()
   const energy=`<span class="battle-orb-group${f.energy?'':' empty'}"${centeredEnergy?' role="status"':''}><span class="battle-energy-value">能量 <b data-battle-count="energy">${f.energy}</b></span><span class="battle-orbs" aria-hidden="true">${orbs}</span></span>`
@@ -303,7 +305,7 @@ function battle(s,illustrated,artPreview,backdrop,opening){
   return board(`<section class="battle-table" aria-label="出牌区">${career}${artPreview?
     `${centeredEnergy?`<div class="combat-energy-center">${energy}</div>`:''}
     <div class="combat-controls"><div class="combat-left">${centeredEnergy?'':energy}${draw}</div>${handControl}<div class="combat-right">${turn}${discard}</div></div>
-    <div class="combat-hand-tools">${hint}<button type="button" data-hand-fold aria-controls="ascent-hand" aria-expanded="true">收起手牌</button></div>`:
+    ${hint}`:
     `${hint}${handControl}<div class="battle-table-bar">${draw}${energy}${discard}${turn}</div>`}
   </section>`)+`<div class="battle-details">${challengeInfo(s)}${effects(s,false)}${effects(s,true)}${info}</div>`
 }
@@ -768,7 +770,7 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     panel.classList.toggle('roses-preview',illustrated&&roses)
     panel.classList.toggle('pixel-preview',illustrated&&pixel)
     const previousHand=panel.querySelector('.battle-hand')?.scrollLeft||0
-    const activeHand=root.activeElement?.closest('.battle-hand button[data-act="play"]')
+    const activeHand=root.activeElement?.closest('.battle-hand button:is([data-act="play"],[data-act="inspectHand"])')
     const handIndex=activeHand?Number(activeHand.dataset.i):null
     const f=s.fight
     const snapshot=Number.isInteger(s.initialSeed)?[s.floor,s.hp,s.max,f?.hp??0,f?.block??0,f?.turn??0,s.initialSeed,roles.indexOf(roleOf(s)),f?.poison??0,f?.energy??0,s.path??0,
@@ -833,11 +835,10 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
       <aside>${s.inverse?`<p>逆位 · ${inversions[s.role]}</p>`:''}${s.awake?`<p><b>${s.awake}</b> · ${awakenings[role.id].find(([name])=>name===s.awake)?.[1]}</p>`:''}${s.gift!=null?`<p>窃取天赋 · ${gifts[s.gift]}</p>`:''}${s.path?`<p>${paths[s.path].name} · ${paths[s.path].tip}</p>`:''}${suitList(s)}${role.talent?`<section><h3>职业天赋 · ${role.talent.name}</h3><p>${role.talent.text}${s.fight&&role.talent.when==='firstFail'&&s.fight.failures?'（首败护甲已触发）':''}</p></section>`:''}${s.trophies.length?'<section><h3>守关信物 · '+s.trophies.length+'</h3>'+s.trophies.map(id=>'<p><strong>'+keepers[id].item+'</strong>　'+keepers[id].boon+'</p>').join('')+'</section>':''}<section><h3>随身遗物 · ${s.items.length}</h3>${s.items.map(id=>'<p><b class="gold">'+relics[id][0]+'</b>　'+relics[id][1]+'</p>').join('')}</section>
       <section><h3>牌桌记录</h3><ol aria-live="polite">${s.log.map(line=>'<li>'+line+'</li>').join('')}</ol></section></aside></div>`
     if(showBattle){
-      syncHandFold(panel)
       const hand=panel.querySelector('.battle-hand')
       if(hand)hand.scrollLeft=previousHand
       if(hand&&handIndex!==null){
-        const cards=[...hand.querySelectorAll('button[data-act="play"]:enabled')]
+        const cards=[...hand.querySelectorAll('button:is([data-act="play"],[data-act="inspectHand"]):enabled')]
         const toFocus=cards.find(card=>Number(card.dataset.i)>=handIndex)||cards.at(-1)||panel.querySelector('[data-act="end"]')
         toFocus?.focus({preventScroll:true})
       }
@@ -917,6 +918,11 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     if(!b||b.disabled||disposed)return
     const a=b.dataset.act,old=s.phase,prior=view,wasHome=home
     if(sceneAnimation&&!['minimize','close','skipMotion'].includes(a))return
+    if(a==='inspectHand')return
+    if(a==='play'){
+      const index=Number(b.dataset.i),id=s.fight?.hand[index]
+      if(old!=='battle'||id===undefined||!playable(s,id,index))return
+    }
     if(a==='combatMenu'){openBattleMenu(b);return}
     if(battleMenu?.contains(b))closeBattleMenu()
     if(a==='combatMenuClose')return
