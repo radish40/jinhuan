@@ -76,6 +76,10 @@
   margin:3px 0 0;max-width:none;min-width:0;padding:2px 4px;border:1px solid #dc9a7e9c;background:#301f2aeb;
   box-shadow:0 2px 4px #1c202d81;overflow-wrap:anywhere
 }
+.art-preview .battle-canvas .battle-hud-center{
+  display:flex;flex-direction:column;justify-self:center;min-width:0;align-items:center;gap:3px
+}
+.mobile-battle-energy{display:none}
 .art-preview .battle-canvas .overhead-hud .battle-ticker{
   position:relative;inset:auto;justify-self:center;margin-top:24px;width:clamp(64px,18vw,190px);min-height:0;padding:1px 3px;
   color:#ffdfac;background:none;border:0;text-shadow:0 1px 4px #100c12,0 0 8px #100c12;font-size:11px;line-height:1.2;overflow-wrap:anywhere
@@ -104,7 +108,6 @@
 .art-preview .battle-canvas .battle-turn-controls{margin:0;min-height:0;padding:0;display:flex;flex-direction:column;align-items:end;gap:3px}
 .art-preview .battle-canvas .battle-end{position:relative;inset:auto;white-space:nowrap;min-width:0;min-height:42px;font-size:13px;padding:3px 8px}
 .art-preview .battle-canvas .battle-forecast{text-shadow:0 1px 4px #100d14;font-size:10px}
-.art-preview .battle-canvas .battle-skip{position:absolute;right:0;bottom:100%;white-space:nowrap}
 .art-preview .battle-canvas .hand-tip{margin:0;color:#ebd7ae;text-shadow:0 1px 4px #1c131b}
 @media(max-width:720px){
  .art-preview .combat-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px 4px}
@@ -202,7 +205,7 @@
 .art-preview .battle-canvas :is(.battle-career summary,.battle-supplies summary,.battle-pile){
   color:#fff3dd;background:#253440;border:0;border-radius:5px;box-shadow:none;text-shadow:none;filter:none
 }
-.art-preview :is(header,.cover,.role-page,.menu-view,.battle-canvas) button:is(.primary,.battle-end,[aria-pressed="true"]):not(:where(.tarot-card,.choice,.ink-node,.shop-buy,[data-confirm-target])),
+.art-preview :is(header,.cover,.role-page,.menu-view,.battle-canvas) button:is(.primary,.battle-end.ready,[aria-pressed="true"]):not(:where(.tarot-card,.choice,.ink-node,.shop-buy,[data-confirm-target])),
 .art-preview .battle-canvas :is(.battle-career details,.battle-supplies details,.battle-stack)[open]>summary{
   color:#20252d;background:#ebd7ae
 }

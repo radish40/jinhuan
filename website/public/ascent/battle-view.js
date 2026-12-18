@@ -52,7 +52,7 @@ function mechanismHtml(run,state){
 export function battleCompany(run,painted){
   return `<div class="battle-company" data-company>${run.fight.army.map((unit,i)=>companion(unit,i,painted)).join('')}</div>`
 }
-export function battleHud(run,name,painted,overhead=false){
+export function battleHud(run,name,painted,overhead=false,mobileEnergy=''){
   const state=battleState(run),job=roleOf(run)
   if(!state)return ''
   const enemyIntent=`<div class="battle-intent"><small>敌人意图</small><b>${safe(intent(run).text)}</b></div>`
@@ -60,7 +60,7 @@ export function battleHud(run,name,painted,overhead=false){
   const ticker=`<div class="battle-ticker" role="status" aria-live="polite" data-ticker>第 ${state.turn} 回合</div>`
   if(overhead)return `<div class="battle-hud overhead-hud">
     ${combatant('hero',job.name,state.player,state.playerMax,state.block,statuses(state,'hero'),heroAction)}
-    ${ticker}
+    <div class="battle-hud-center">${ticker}${mobileEnergy}</div>
     ${combatant('enemy',name,state.enemy,state.enemyMax,state.armor,statuses(state,'enemy'),enemyIntent)}
   </div>`
   return `<div class="battle-hud">${combatant('hero',job.name,state.player,state.playerMax,state.block,statuses(state,'hero'))}
@@ -101,11 +101,9 @@ function renderState(stage,run,state){
   const table=stage.closest('main')
   const values={draw:state.draw,discard:state.discard,hand:state.hand.length,energy:state.energy}
   for(const [name,value] of Object.entries(values)){
-    const el=table?.querySelector(`[data-battle-count="${name}"]`)
-    if(el)el.textContent=value
+    for(const el of table?.querySelectorAll(`[data-battle-count="${name}"]`)||[])el.textContent=value
   }
-  const orbs=table?.querySelector('.battle-orbs')
-  if(orbs){
+  for(const orbs of table?.querySelectorAll('.battle-orbs')||[]){
     const count=Math.max(3,state.paid+state.energy)
     if(orbs.childElementCount!==count)orbs.innerHTML='<i></i>'.repeat(count)
     for(const [i,orb] of [...orbs.children].entries())orb.classList.toggle('lit',i<state.energy)

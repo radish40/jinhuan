@@ -14,9 +14,44 @@
   height:auto;flex:1 0 auto;min-height:clamp(145px,32dvh,260px)
 }
 :host([data-battle-focus]) .art-preview .battle-canvas .overhead-hud{padding-top:49px}
-:host([data-battle-focus]) .art-preview .battle-canvas .overhead-hud .battle-ticker{margin-top:3px}
+:host([data-battle-focus]) .art-preview .battle-canvas .battle-hud-center{
+  position:absolute;top:49px;left:6px;width:min(23%,92px);min-width:0;align-items:flex-start;z-index:1
+}
+:host([data-battle-focus]) .art-preview .battle-canvas .overhead-hud .battle-ticker{
+  margin:0;width:100%;text-align:left;place-items:start;font-size:10px
+}
+:host([data-battle-focus]) .art-preview .battle-canvas .mobile-battle-energy{
+  display:flex;align-items:center;gap:4px;padding:3px 6px;min-width:50px;
+  color:#273534;background:#dfd2a4;border-radius:5px;font-size:11px;font-weight:700
+}
+:host([data-battle-focus]) .art-preview .battle-canvas .mobile-battle-energy b{color:inherit;font-size:19px;line-height:1}
+:host([data-battle-focus]) .art-preview .battle-canvas :is(.combat-energy-center,.combat-left>.battle-orb-group){display:none}
 :host([data-battle-focus]) .art-preview .battle-canvas .battle-table{flex:none;padding:0 8px 4px}
 :host([data-battle-focus]) .art-preview .battle-canvas .battle-end{min-height:44px}
+:host([data-battle-focus]) .art-preview .battle-canvas button.battle-end.ready{color:#20252d;background:#ebd7ae}
+:host([data-battle-focus]) .art-preview .battle-canvas .battle-hand{scrollbar-width:none}
+:host([data-battle-focus]) .art-preview .battle-canvas .battle-hand::-webkit-scrollbar{display:none}
+@media (orientation:portrait){
+ :host([data-battle-focus]) .art-preview:not(.portrait-lab) .battle-canvas .overhead-hud{
+  padding-top:104px;grid-template-columns:minmax(0,1fr) minmax(0,1fr)
+ }
+ :host([data-battle-focus]) .art-preview:not(.portrait-lab) .battle-canvas .battle-readout.hero{grid-column:1}
+ :host([data-battle-focus]) .art-preview:not(.portrait-lab) .battle-canvas .battle-readout.enemy{grid-column:2}
+ :host([data-battle-focus]) .art-preview .battle-zone{min-height:clamp(185px,34dvh,285px)}
+ :host([data-battle-focus]) .art-preview .battle-canvas .combat-controls{
+  grid-template-columns:auto minmax(0,1fr) auto;column-gap:5px
+ }
+ :host([data-battle-focus]) .art-preview .combat-controls :is(.combat-left,.combat-right){display:contents}
+ :host([data-battle-focus]) .art-preview .battle-canvas .combat-controls .battle-hand{grid-area:1/1/2/-1}
+ :host([data-battle-focus]) .art-preview .combat-controls .battle-turn-controls{grid-area:2/1;align-items:start}
+ :host([data-battle-focus]) .art-preview .combat-left .battle-stack{grid-area:2/2;justify-self:end}
+ :host([data-battle-focus]) .art-preview .combat-right .battle-stack{grid-area:2/3;justify-self:end}
+ :host([data-battle-focus]) .art-preview .battle-canvas .battle-forecast{display:none}
+}
+@media (orientation:portrait) and (max-height:640px){
+ :host([data-battle-focus]) .art-preview .battle-canvas .battle-hand{--card-width:84px;--card-height:94px}
+ :host([data-battle-focus]) .art-preview:not(.portrait-lab) .battle-canvas .battle-zone{min-height:200px}
+}
 :host([data-battle-focus]) .art-preview .battle-canvas .battle-menu-toggle{
   position:absolute;z-index:6;display:inline-grid;place-items:center;
   inset-block-start:calc(env(safe-area-inset-top,0px) + 4px);
@@ -53,4 +88,12 @@
  :host([data-battle-focus]) .art-preview .combat-controls .battle-hand{grid-row:auto;grid-column:auto}
  :host([data-battle-focus]) .art-preview .combat-controls :is(.combat-left,.combat-right){flex-direction:column;align-items:flex-start}
  :host([data-battle-focus]) .art-preview .combat-controls .combat-right{align-items:flex-end}
+ :host([data-battle-focus]) .art-preview .battle-canvas .battle-hud-center{width:min(16%,92px)}
+ :host([data-battle-focus]) .art-preview .battle-canvas .overhead-hud{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+ :host([data-battle-focus]) .art-preview .combat-controls :is(.combat-left,.combat-right){display:contents}
+ :host([data-battle-focus]) .art-preview .combat-controls .battle-hand{grid-area:1/2/3/3}
+ :host([data-battle-focus]) .art-preview .combat-controls .battle-turn-controls{grid-area:2/1;align-items:start}
+ :host([data-battle-focus]) .art-preview .combat-left .battle-stack{grid-area:1/3;align-self:end;justify-self:end}
+ :host([data-battle-focus]) .art-preview .combat-right .battle-stack{grid-area:2/3;justify-self:end}
+ :host([data-battle-focus]) .art-preview .battle-canvas .battle-forecast{display:none}
 }

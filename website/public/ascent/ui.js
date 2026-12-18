@@ -246,11 +246,11 @@ function battleSupplies(s){
   </section>`
 }
 function battle(s,illustrated,artPreview,backdrop,opening){
-  const board=content=>{
+  const board=(content,mobileEnergy)=>{
     if(!illustrated)return content
     const supplies=battleSupplies(s)
     const ribbon=relicRibbon(s,opening)
-    return artPreview?battleStage(s,true,backdrop,{supplies,ribbon,content}):
+    return artPreview?battleStage(s,true,backdrop,{supplies,ribbon,content,mobileEnergy}):
       `${supplies}${ribbon}<section class="battle-board" aria-label="战斗桌面">${battleStage(s,false,backdrop)}${content}</section>`
   }
   if(s.fight.bet)return board('<div class="battle-prompt">'+title('庄家邀约','押一把？','五成赢 2 能量，失败扣 6 生命。当前金币 '+s.cash+'，生命 '+s.hp)+button('bet','接受')+button('bet','拒绝 · 敌人 +8 甲',1)+button('bet','支付 15 金币',2,'',s.cash<15)+'</div>')
@@ -307,7 +307,7 @@ function battle(s,illustrated,artPreview,backdrop,opening){
     <div class="combat-controls"><div class="combat-left">${centeredEnergy?'':energy}${draw}</div>${handControl}<div class="combat-right">${turn}${discard}</div></div>
     ${hint}`:
     `${hint}${handControl}<div class="battle-table-bar">${draw}${energy}${discard}${turn}</div>`}
-  </section>`)+`<div class="battle-details">${challengeInfo(s)}${effects(s,false)}${effects(s,true)}${info}</div>`
+  </section>`,artPreview?`<div class="mobile-battle-energy" role="status">能量 <b data-battle-count="energy">${f.energy}</b></div>`:'')+`<div class="battle-details">${challengeInfo(s)}${effects(s,false)}${effects(s,true)}${info}</div>`
 }
 function merchandise({kind,id}){
   if(kind==='card')return face(id)
@@ -917,7 +917,7 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     const b=e.target.closest('button')
     if(!b||b.disabled||disposed)return
     const a=b.dataset.act,old=s.phase,prior=view,wasHome=home
-    if(sceneAnimation&&!['minimize','close','skipMotion'].includes(a))return
+    if(sceneAnimation&&!['minimize','close'].includes(a))return
     if(a==='inspectHand')return
     if(a==='play'){
       const index=Number(b.dataset.i),id=s.fight?.hand[index]
@@ -944,7 +944,6 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
       showRelicDialog('开局生效',openingReport(openingFight===s.fight?opening:[]))
       return
     }
-    if(a==='skipMotion'){sceneAnimation?.abort();return}
     if(a==='mapKind'){
       const map=b.closest('.ink-map'),active=b.getAttribute('aria-pressed')==='true'
       for(const option of map.querySelectorAll('[data-act="mapKind"]'))option.setAttribute('aria-pressed',String(option===b&&!active))
@@ -1057,15 +1056,12 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     sceneAnimation=controller
     panel.setAttribute('data-resolving','')
     panel.querySelector('.layout')?.setAttribute('aria-busy','true')
-    const skipHost=arena.querySelector('.combat-right')||panel
-    skipHost.insertAdjacentHTML('beforeend',button('skipMotion','跳过演出',0,'battle-skip'))
     void playBattlePresentation(arena,s,tape,a,b,{speed:fast?2:1,signal:controller.signal,sound,entry}).catch(error=>{
       console.error('高塔战斗演出',error)
     }).finally(()=>{
       sceneAnimation=null
       panel.removeAttribute('data-resolving')
       panel.querySelector('.layout')?.removeAttribute('aria-busy')
-      panel.querySelector('.battle-skip')?.remove()
       if(!disposed){
         finish()
         if(a==='end'&&!controller.signal.aborted)panel.querySelector('.battle-canvas .battle-hand')?.classList.add('hand-dealing')
