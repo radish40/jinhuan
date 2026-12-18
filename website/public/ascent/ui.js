@@ -294,11 +294,11 @@ function battle(s,illustrated,artPreview,backdrop,opening){
     const list=[...counts].sort(([id],[other])=>id-other).map(([id,n])=>`<li>${card(id).name}${n>1?' ×'+n:''}</li>`)
     const peek=kind==='draw'&&s.items.includes(21)&&f.sealed!==21?'<li class="gold">义眼 · '+(ids.slice(-3).reverse().map(id=>card(id).name).join(' → ')||'牌堆已空')+'</li>':''
     return `<details class="battle-stack"><summary class="battle-pile" data-pile="${kind}"><i></i>${label} <b data-battle-count="${kind}">${ids.length}</b></summary>
-      <ul aria-label="${label}堆">${peek}${list.join('')||'<li>空</li>'}</ul></details>`
+      <ul aria-label="${label}">${peek}${list.join('')||'<li>空</li>'}</ul></details>`
   }
   const career=`<div class="battle-career" data-career="${s.role}" aria-label="${roleOf(s).name}职业操作"><b class="reference-skill-title">职业技能</b>${professionPanel(s,true)}${wager(s,true)}</div>`
   const handControl=`<div class="battle-hand" tabindex="0" aria-label="手牌，可横向滚动">${hand}</div>`
-  const draw=pile('draw','抽牌',f.pile),discard=pile('discard','弃牌',f.discard)
+  const draw=pile('draw','牌堆',f.pile),discard=pile('discard','弃牌堆',f.discard)
   const centeredEnergy=artPreview&&isPixel()
   const energy=`<span class="battle-orb-group${f.energy?'':' empty'}"${centeredEnergy?' role="status"':''}><span class="battle-energy-value">能量 <b data-battle-count="energy">${f.energy}</b></span><span class="battle-orbs" aria-hidden="true">${orbs}</span></span>`
   const turn=`<span class="battle-turn-controls"><small class="battle-forecast${damage?' warns':''}">${forecast}</small>${button('end','结束回合',0,playableNow?'battle-end':'battle-end ready')}</span>`
