@@ -47,7 +47,6 @@
 :host([data-battle-focus]) .art-preview .battle-canvas>.relic-ribbon button{min-height:44px}
 :host([data-battle-focus]) .battle-canvas>.relic-ribbon .relic-ribbon-icons{display:none}
 :host([data-battle-focus]) .art-preview .battle-canvas:has(>.relic-ribbon) .arena-title{display:none}
-:host([data-battle-focus]) .art-preview .battle-canvas:has(>.relic-ribbon) .battle-intent{top:max(49px,calc(100% - var(--actor-cap) - 79px))}
 :host([data-battle-focus]) .opening-cue{top:51px}
 .relic-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px;margin:8px 0;padding:0;list-style:none}
 .relic-catalog li{display:flex;align-items:center;gap:6px;padding:5px;background:#34494e;color:#efead8;border-radius:4px}

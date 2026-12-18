@@ -13,6 +13,8 @@
 :host([data-battle-focus]) .art-preview .battle-zone{
   height:auto;flex:1 0 auto;min-height:clamp(145px,32dvh,260px)
 }
+:host([data-battle-focus]) .art-preview .battle-canvas .overhead-hud{padding-top:49px}
+:host([data-battle-focus]) .art-preview .battle-canvas .overhead-hud .battle-ticker{margin-top:3px}
 :host([data-battle-focus]) .art-preview .battle-canvas .battle-table{flex:none;padding:0 8px 4px}
 :host([data-battle-focus]) .art-preview .battle-canvas .battle-end{min-height:44px}
 :host([data-battle-focus]) .art-preview .battle-canvas .battle-menu-toggle{
@@ -42,6 +44,9 @@
 .combat-menu p,.combat-menu li{color:#dbe2db}
 @media(orientation:landscape) and (max-height:540px){
  :host([data-battle-focus]) .art-preview .battle-zone{min-height:145px}
+ :host([data-battle-focus]) .art-preview .battle-actors{min-height:42px}
+ :host([data-battle-focus]) .art-preview .battle-canvas .overhead-hud{padding-bottom:1px}
+ :host([data-battle-focus]) .art-preview .overhead-hud .battle-intent small{display:inline;margin-right:3px}
  :host([data-battle-focus]) .art-preview .battle-canvas .arena-unit{max-height:min(43dvh,220px)}
  :host([data-battle-focus]) .art-preview .battle-canvas .battle-hand{--card-width:85px;--card-height:92px}
  :host([data-battle-focus]) .art-preview .battle-canvas .battle-career :is(button,summary){min-height:28px;font-size:11px;padding-block:2px}

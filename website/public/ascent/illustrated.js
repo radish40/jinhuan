@@ -1,6 +1,6 @@
 import {chapter,chapters,keeperOf} from './keepers.js'
 import {roleOf,roomName} from './game.js'
-import {battleHud} from './battle-view.js'
+import {battleCompany,battleHud} from './battle-view.js'
 import {hasBranches,mapTrails} from './routes.js'
 import {baseId} from './expansion.js'
 import {generatedArtIds,artRevision} from './generated-art.js'
@@ -207,11 +207,12 @@ export function battleStage(run,artPreview,backdrop=chapter(run.floor),surface){
   const actors=`<div class="arena-unit hero"><img class="arena-portrait" src="${heroArt(job.id,artPreview)}" alt="" width="512" height="576" draggable="false">
       <button type="button" class="arena-confirm-target" data-confirm-target="hero" aria-label="对自己出牌" hidden>确认出牌</button></div>
     <div class="arena-unit enemy">${enemyFigure(run,artPreview)}
-      <button type="button" class="arena-confirm-target" data-confirm-target="enemy" aria-label="对敌人出牌" hidden>确认出牌</button></div>
-    ${battleHud(run,name,artPreview)}`
+      <button type="button" class="arena-confirm-target" data-confirm-target="enemy" aria-label="对敌人出牌" hidden>确认出牌</button></div>`
   return surface?`<section class="ascent-arena battle-board battle-canvas" ${attrs}>
     ${scene.art}<button type="button" class="battle-menu-toggle" data-act="combatMenu" aria-label="打开战斗菜单" aria-haspopup="dialog" aria-expanded="false">菜单</button>${surface.supplies}${surface.ribbon||''}
-    <div class="battle-zone"><p class="arena-title">${scene.name}</p>${actors}</div>
+    <div class="battle-zone"><p class="arena-title">${scene.name}</p>${battleHud(run,name,artPreview,true)}
+      <div class="battle-actors">${actors}${battleCompany(run,artPreview)}</div>
+      <div class="battle-overlay" aria-hidden="true"></div></div>
     ${surface.content}
-  </section>`:`<figure class="ascent-arena" ${attrs}>${scene.art}<figcaption>${scene.name}</figcaption>${actors}</figure>`
+  </section>`:`<figure class="ascent-arena" ${attrs}>${scene.art}<figcaption>${scene.name}</figcaption>${actors}${battleHud(run,name,artPreview)}</figure>`
 }

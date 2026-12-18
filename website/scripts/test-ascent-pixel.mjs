@@ -40,4 +40,7 @@ const elite=drawnOpponent({...practiceState,room:{kind:'elite',id:7},fight:{...p
 assert.match(elite,/enemy-elite\.png/)
 assert.doesNotMatch(elite,/data-mirror-portrait/)
 assert.doesNotMatch(drawnOpponent(practiceState,'roses'),/data-mirror-portrait/)
+const canvas=withEdition('pixel',()=>battleStage(practiceState,true,0,{supplies:'',content:'<section class="battle-career"></section>'}))
+assert.match(canvas,/class="battle-hud overhead-hud"/)
+assert.match(canvas,/data-fighter="hero".*class="battle-gauge.*data-mechanism.*data-conditions.*data-fighter="enemy".*class="battle-gauge.*class="battle-intent".*data-conditions.*class="battle-actors".*class="battle-career"/s)
 console.log(`${hashes.size} unique illustrated pixel cards, all 7 careers, 4 battle scenes; pixel is the game default and other editions remain distinct.`)

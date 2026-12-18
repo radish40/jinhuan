@@ -23,10 +23,10 @@ export const presentationLabels=actions
 
 const safe=val=>String(val??'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]))
 const ratio=(hp,max)=>max?Math.max(0,Math.min(1,hp/max)):0
-function combatant(side,name,hp,max,armor,conditions){
+function combatant(side,name,hp,max,armor,conditions,action=''){
   return `<div class="battle-readout ${side}" data-fighter="${side}"><div class="battle-label"><strong>${safe(name)}</strong><span data-armor ${armor?'':'hidden'}>${armor} 甲</span></div>
     <div class="battle-gauge${armor?' has-armor':''}" role="meter" aria-label="${safe(name)}生命" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${hp}"><i style="--life:${ratio(hp,max)}"></i><span data-life>${hp} / ${max}</span></div>
-    <div class="battle-conditions" data-conditions>${conditions}</div></div>`
+    ${action}<div class="battle-conditions" data-conditions>${conditions}</div></div>`
 }
 function companion({kind,life},i,painted,edition){
   const art=painted?`<img src="${worldArt(paintedCompanions[kind],edition)}" alt="" width="48" height="54" draggable="false">`:
@@ -49,15 +49,24 @@ function mechanism(run,state){
 function mechanismHtml(run,state){
   return mechanism(run,state).map(([label,value])=>`<span>${label} <b>${safe(value)}</b></span>`).join('')
 }
-export function battleHud(run,name,painted){
+export function battleCompany(run,painted){
+  return `<div class="battle-company" data-company>${run.fight.army.map((unit,i)=>companion(unit,i,painted)).join('')}</div>`
+}
+export function battleHud(run,name,painted,overhead=false){
   const state=battleState(run),job=roleOf(run)
   if(!state)return ''
+  const enemyIntent=`<div class="battle-intent"><small>敌人意图</small><b>${safe(intent(run).text)}</b></div>`
+  const heroAction=`<div class="battle-mechanism" data-mechanism>${mechanismHtml(run,state)}</div>`
+  const ticker=`<div class="battle-ticker" role="status" aria-live="polite" data-ticker>第 ${state.turn} 回合</div>`
+  if(overhead)return `<div class="battle-hud overhead-hud">
+    ${combatant('hero',job.name,state.player,state.playerMax,state.block,statuses(state,'hero'),heroAction)}
+    ${ticker}
+    ${combatant('enemy',name,state.enemy,state.enemyMax,state.armor,statuses(state,'enemy'),enemyIntent)}
+  </div>`
   return `<div class="battle-hud">${combatant('hero',job.name,state.player,state.playerMax,state.block,statuses(state,'hero'))}
-    <div class="battle-intent"><small>敌人意图</small><b>${safe(intent(run).text)}</b></div>
+    ${enemyIntent}
     ${combatant('enemy',name,state.enemy,state.enemyMax,state.armor,statuses(state,'enemy'))}</div>
-    <div class="battle-mechanism" data-mechanism>${mechanismHtml(run,state)}</div>
-    <div class="battle-company" data-company>${state.army.map((unit,i)=>companion(unit,i,painted)).join('')}</div>
-    <div class="battle-ticker" role="status" aria-live="polite" data-ticker>第 ${state.turn} 回合</div>
+    ${heroAction}${battleCompany(run,painted)}${ticker}
     <div class="battle-overlay" aria-hidden="true"></div>`
 }
 
