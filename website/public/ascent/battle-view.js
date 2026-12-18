@@ -3,6 +3,7 @@ import {card,intent,roleOf} from './game.js'
 import {materials,spirits,stanceNames} from './careers.js'
 import {actorMotion,careerGlyph,careerMotion} from './career-motion.js'
 import {worldArt} from './world-art.js'
+import {openingReport} from './relic-view.js'
 
 const companionNames=[...spirits,'纸鸦']
 const paintedCompanions=['follower-bone','follower-ghost','follower-clay','follower-raven']
@@ -384,6 +385,7 @@ export function playBattlePresentation(stage,run,tape,action,source,{speed=1,sig
         break
       }
       case 'turn':turnBadge=state.turn;turnCaption(`第 ${turnBadge} 回合`);showDelta(state);await popup('turn','你的回合',undefined,285);break
+      case 'openingEffect':show(state);break
       case 'defeat':ticker.textContent=detail.side==='enemy'?'敌人倒下':'本局落败';showDelta(state);sound?.(detail.side==='enemy'?'win':'hit');await animate(detail.side==='enemy'?enemy:hero,motions.defeat,300);break
       case 'note':{
         ticker.textContent=detail.line
@@ -402,10 +404,20 @@ export function playBattlePresentation(stage,run,tape,action,source,{speed=1,sig
   return (async()=>{
     try{
       show(initial)
+      let openingAnimation
       if(entry){
         ticker.textContent='遭遇 · 战斗开始'
         sound?.('swing')
         await Promise.all([animate(hero,motions.summon,280),animate(enemy,motions.summon,320)])
+        const effects=tape.events.filter(event=>event.type==='openingEffect').map(event=>event.detail)
+        if(!signal.aborted&&effects.length){
+          const cue=stage.ownerDocument.createElement('section')
+          cue.className='opening-cue'
+          const overflow=effects.length-4
+          cue.innerHTML=`<b>开局生效</b>${openingReport(effects.slice(0,4))}${overflow>0?`<small>另有 ${overflow} 项，可在「开局效果」查看</small>`:''}`
+          layer.append(cue)
+          openingAnimation=animate(cue,[{opacity:0,transform:'translateY(-7px)'},{opacity:1,transform:'none',offset:.11},{opacity:1,transform:'none',offset:.85},{opacity:0}],Math.min(2200,1200+effects.length*135),true)
+        }
       }
       if(action==='end'){
         stage.querySelector('.battle-hand')?.classList.add('hand-stowing')
@@ -442,6 +454,7 @@ export function playBattlePresentation(stage,run,tape,action,source,{speed=1,sig
         if(changes.length||resources.length)await popup('note',resources.length?resources.map(([,text])=>text).join(' · '):'结算完成',undefined,200)
         if(!tape.end.player)await perform({type:'defeat',detail:{side:'hero'},state:tape.end})
       }
+      if(openingAnimation)await openingAnimation
     }finally{
       signal.removeEventListener('abort',stop)
       stop();layer.replaceChildren()

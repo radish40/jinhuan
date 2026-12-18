@@ -1,0 +1,55 @@
+/* A compact inventory strip during play, with a readable sheet on demand. */
+.relic-ribbon{display:flex;align-items:center;gap:5px;margin:4px 0 9px;min-width:0}
+.art-preview .battle-canvas>.relic-ribbon{margin:0 8px 2px;z-index:3}
+.relic-ribbon-icons{display:flex;align-items:center;gap:3px;min-width:0;overflow-x:auto;padding:2px;scrollbar-width:thin}
+.relic-ribbon button{flex:none;min-height:32px;padding:3px 7px;white-space:nowrap;font-size:12px;color:#f0ead6;background:#2d414a;border:0;border-radius:4px}
+.relic-ribbon-icons button{display:grid;place-items:center;width:34px;min-height:34px;padding:1px}
+.relic-ribbon-icons .relic-icon{width:28px;height:28px}
+.relic-ribbon .relic-sealed{opacity:.65;filter:grayscale(1)}
+.relic-icon{display:block;flex:none;object-fit:contain;image-rendering:pixelated}
+.relic-symbol{display:grid;place-items:center;width:32px;height:32px;color:#e8d199;background:#445654;border-radius:5px}
+.shop-buy .relic-icon{align-self:center;width:64px;height:64px}
+.received-loot{margin:6px 0 14px;padding:8px;border:1px solid #78857a;border-radius:7px;background:#26383d;color:#efead8}
+.received-loot>h3{font:700 13px/1.4 system-ui,sans-serif;margin:0 0 7px;color:#dbcba6}
+.relic-info{display:flex;gap:9px;align-items:center;padding:5px 6px;border-radius:5px;min-width:0;color:#efead8;background:#34494e}
+.relic-info+.relic-info{margin-top:6px}
+.relic-info h3{font:700 16px/1.28 system-ui,sans-serif;margin:0 0 3px;color:inherit}
+.relic-info p{font-size:13px;line-height:1.45;color:#e5e9db;overflow-wrap:anywhere}
+.relic-info small{color:#e2ceaa;font-size:10px;letter-spacing:0}
+.relic-info .relic-icon{width:clamp(42px,10vw,66px);height:clamp(42px,10vw,66px)}
+.relic-dialog{width:min(100% - 24px,480px);max-height:calc(100dvh - 26px);margin:auto;padding:12px;border:1px solid #6e8178;border-radius:8px;background:#25373c;color:#f0eee2;overflow:auto;overscroll-behavior:contain}
+.relic-dialog::backdrop{background:#14222698}
+.relic-dialog[open]{animation:relic-enter .2s ease-out both}
+.relic-dialog-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;position:sticky;top:-12px;background:#25373c;z-index:1;padding:3px 0}
+.relic-dialog-head h2{font:700 18px/1.3 system-ui,sans-serif;margin:0;color:#f0eee2}
+.relic-dialog button{min-height:42px;padding:4px 8px;border:0;border-radius:5px;background:#445958;color:#fbf2d9}
+.relic-dialog button:focus-visible,.relic-ribbon button:focus-visible{outline:2px solid #dcca97;outline-offset:1px}
+.relic-bag-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,80px),1fr));gap:4px;max-height:37dvh;overflow:auto;margin-bottom:8px;padding:2px}
+.relic-bag-grid button{display:grid;justify-items:center;align-content:center;gap:2px;font-size:11px;text-align:center;line-height:1.25;overflow-wrap:anywhere}
+.relic-bag-grid button[aria-pressed=true]{background:#dcd1b2;color:#273535}
+.relic-bag-grid .relic-icon{width:34px;height:34px}
+.opening-report{display:grid;gap:4px;margin:4px 0;padding:0;list-style:none}
+.opening-report li{display:flex;align-items:center;gap:6px;min-width:0;padding:3px 5px;border-radius:4px;background:#394c50;color:#efeadd}
+.opening-report :is(b,small){display:block;line-height:1.27;letter-spacing:0;overflow-wrap:anywhere;color:#efeadd}
+.opening-report small{color:#d9ccaa;margin-top:2px}
+.opening-report .relic-icon{width:30px;height:30px}
+.opening-report .relic-symbol{font-size:14px}
+.opening-cue{position:absolute;z-index:6;top:6%;left:50%;translate:-50% 0;width:min(224px,66%);max-height:90%;overflow:hidden;padding:5px 6px;border-radius:6px;background:#293e42ee;color:#f1e9d2;text-align:left;pointer-events:none}
+.opening-cue>b{font-size:12px}
+.opening-cue>small{font-size:10px;letter-spacing:0}
+.opening-cue .opening-report{gap:2px;margin:2px 0}
+.opening-cue .opening-report li{padding:1px 3px;font-size:11px}
+.opening-cue .relic-icon{width:22px;height:22px}
+@keyframes relic-enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.relic-dialog[open]{animation:none}}
+/* Focus mode: controls stay on the existing top edge. No permanent inventory row. */
+:host([data-battle-focus]) .art-preview .battle-canvas>.relic-ribbon{position:absolute;inset-block-start:calc(env(safe-area-inset-top,0px) + 4px);inset-inline-end:calc(env(safe-area-inset-right,0px) + 4px);margin:0}
+:host([data-battle-focus]) .art-preview .battle-canvas>.relic-ribbon button{min-height:44px}
+:host([data-battle-focus]) .battle-canvas>.relic-ribbon .relic-ribbon-icons{display:none}
+:host([data-battle-focus]) .art-preview .battle-canvas:has(>.relic-ribbon) .arena-title{display:none}
+:host([data-battle-focus]) .art-preview .battle-canvas:has(>.relic-ribbon) .battle-intent{top:max(49px,calc(100% - var(--actor-cap) - 79px))}
+:host([data-battle-focus]) .opening-cue{top:51px}
+.relic-catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:6px;margin:8px 0;padding:0;list-style:none}
+.relic-catalog li{display:flex;align-items:center;gap:6px;padding:5px;background:#34494e;color:#efead8;border-radius:4px}
+.relic-catalog .relic-icon{width:36px;height:36px}
+.relic-catalog li p{color:#e0e6d9;margin:0;font-size:12px}

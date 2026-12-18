@@ -399,6 +399,12 @@ function relic(s,id=chooseRelic(s)){
   s.items.push(id)
   log(s,'获得遗物「'+relics[id][0]+'」。')
 }
+// Presentation only: sources are recorded at the point where the opening effect applies.
+const openingFights=new WeakSet()
+function openingEffect(s,kind,id,name,text){
+  if(openingFights.has(s.fight))battleEvent(s,'openingEffect',{kind,id,name,text})
+}
+function openingRelic(s,id,text){openingEffect(s,'relic',id,relics[id][0],text)}
 const hpAfterHit=(hp,n,hasRescue)=>hp>n?hp-n:hasRescue?1:0
 function hurt(s,n){
   const f=s.fight
@@ -422,16 +428,24 @@ function fire(s,when){
   if(f.triggered[when])return
   f.triggered[when]=true
   const talent=roleOf(s).talent
-  if(talent)apply(talent,talent.name)
-  for(const id of s.items)if(has(s,id))apply(relics[id][2],relics[id][0])
-  for(const id of s.trophies)apply(keepers[id].effect,keepers[id].item)
-  function apply(effect,name){
+  if(talent)apply(talent,talent.name,'talent')
+  for(const id of s.items)if(has(s,id))apply(relics[id][2],relics[id][0],'relic',id)
+  for(const id of s.trophies)apply(keepers[id].effect,keepers[id].item,'token',id)
+  function apply(effect,name,kind,id){
     if(effect?.when!==when)return
     const {stat,n}=effect
-    if(stat==='draw')draw(s,n)
+    if(stat==='draw'){
+      const before=f.hand.length
+      draw(s,n)
+      const gain=f.hand.length-before
+      if(gain)openingEffect(s,kind,id,name,'抽牌 +'+gain)
+      log(s,name+' · '+effect.text.split('，').at(-1))
+      return
+    }
     else if(stat==='cash')s.cash+=n
     else if(stat==='heal'){
       const gain=restoreHp(s,n)
+      if(gain)openingEffect(s,kind,id,name,'生命 +'+gain)
       log(s,name+' · '+(gain?'生命 +'+gain+'。':'生命或治疗额度已满。'))
       return
     }
@@ -441,10 +455,12 @@ function fire(s,when){
       if(!gain)return
       f.passiveDebt=(f.passiveDebt||0)+gain
       f.poison+=gain
+      openingEffect(s,kind,id,name,'敌方中毒 +'+gain)
       log(s,name+' · 敌方中毒 +'+gain+'（被动 '+f.passiveDebt+'/'+limits.passiveDebt+'）。')
       return
     }
     else f[stat]+=n
+    openingEffect(s,kind,id,name,effect.text.split('，').at(-1))
     log(s,name+' · '+effect.text.split('，').at(-1))
   }
 }
@@ -567,8 +583,8 @@ function receive(s,id){
     return
   }
   if(rarity(id)!=='诅咒')return
-  if(has(s,83)&&!f.cursesDrawn)f.block+=5
-  if(s.awake==='以咒养咒')f.block+=6
+  if(has(s,83)&&!f.cursesDrawn){f.block+=5;openingRelic(s,83,'首道附身 · 护甲 +5')}
+  if(s.awake==='以咒养咒'){f.block+=6;openingEffect(s,'talent',null,s.awake,'附身 · 护甲 +6')}
   f.cursesDrawn++
   f.haunts.push(id)
   log(s,card(id).name+'附身 · 回合末反噬 · '+card(id).penalty+'。')
@@ -656,25 +672,29 @@ function turn(s){
   const keep=Math.max(hold,Math.min(limits.retain,Math.floor(f.block*(f.bastion||0)/100)),has(s,24)?Math.min(15,Math.floor(f.block/2)):0,Math.min(f.retain,f.block||0))
   if(f.turn>1&&keep<f.block)battleEvent(s,'guardReset',{keep})
   f.block=(keep||0)+(has(s,16)?3:0)+(f.turn===1&&has(s,10)?10:0)+f.pact*Math.min(3,hexCount(s))
-  if(s.gift===2)f.block+=2
+  if(has(s,16))openingRelic(s,16,'护甲 +3')
+  if(f.turn===1&&has(s,10))openingRelic(s,10,'护甲 +10')
+  if(s.gift===2){f.block+=2;openingEffect(s,'talent',null,'异职天赋','护甲 +2')}
   if(f.turn===1){
-    if(s.awake==='赌场大亨')winChips(s,2)
-    if(has(s,81))f.block+=5
-    if(has(s,82))f.mix.push(1)
+    if(s.awake==='赌场大亨'){const gain=winChips(s,2);if(gain)openingEffect(s,'talent',null,s.awake,'筹码 +'+gain)}
+    if(has(s,81)){f.block+=5;openingRelic(s,81,'护甲 +5')}
+    if(has(s,82)){f.mix.push(1);openingRelic(s,82,'预装 1 瓶火焰')}
     if(has(s,85)){
       f.souls++
       if(s.level>=7)f.army.push({kind:2,life:2})
+      openingRelic(s,85,s.level>=7?'灵魂 +1 · 召唤傀儡':'灵魂 +1')
     }
-    if(s.gift===0)f.fix++
-    if(s.gift===4)f.str+=Math.min(3,hexCount(s))
+    if(s.gift===0){f.fix++;openingEffect(s,'talent',null,'异职天赋','必胜 +1 · 首回合多抽 1 张')}
+    if(s.gift===4){const gain=Math.min(3,hexCount(s));f.str+=gain;if(gain)openingEffect(s,'talent',null,'异职天赋','力量 +'+gain)}
   }
   f.scorch=f.nextScorch||0
   f.nextScorch=0
   f.retain=0
   f.poison+=f.installment
   f.energy=3+Number(!!f.finalTurn)+(f.turn===1&&has(s,9)?1:0)+(has(s,13)&&f.turn%3===0?1:0)+f.reserve
-  if(has(s,20)&&!s.cash)f.energy++
-  if(has(s,28))f.energy+=f.turn===1?3:f.turn<=4?-1:0
+  if(f.turn===1&&has(s,9))openingRelic(s,9,'能量 +1')
+  if(has(s,20)&&!s.cash){f.energy++;openingRelic(s,20,'能量 +1')}
+  if(has(s,28)){f.energy+=f.turn===1?3:f.turn<=4?-1:0;if(f.turn===1)openingRelic(s,28,'能量 +3')}
   f.energy=Math.max(0,f.energy-(f.energyDrain||0))
   f.energyDrain=0
   while(f.debts.length&&f.debts[0].due<=f.turn){
@@ -698,15 +718,18 @@ function turn(s){
     const pos=f.pile.findIndex(id=>baseId(id)===220)
     if(pos>=0)f.pile.push(...f.pile.splice(pos,1))
   }
+  const beforeDraw=f.hand.length
   draw(s,count)
+  if(f.turn===1&&has(s,6)&&f.hand.length-beforeDraw===count)openingRelic(s,6,'多抽 1 张')
   if(f.pollutes&&f.turn%3===1&&f.turn<=10){
     const id=600+hash(s.initialSeed,s.floor,f.turn)%6
     f.discard.push(id)
     log(s,'污染 · 「'+card(id).name+'」进入弃牌堆。')
   }
-  if(s.awake==='不死之躯'&&s.hp*2<=s.max)f.block+=4
+  if(s.awake==='不死之躯'&&s.hp*2<=s.max){f.block+=4;openingEffect(s,'talent',null,s.awake,'护甲 +4')}
   if(has(s,80)&&!f.fang&&s.hp*2<=s.max){
     f.fang=true;f.energy++;draw(s,1)
+    openingRelic(s,80,'能量 +1 · 额外抽牌')
     log(s,'断裂的獠牙 · 能量 +1，抽 1 张。')
   }
   if(f.turn===1){
@@ -916,7 +939,11 @@ function victory(s){
   }
   if(s.floor%10===0){s.phase=s.floor===30&&s.seals<2?'won':'pass';return true}
   s.prize=null
-  if(s.room.kind!=='fight'&&!keeper){relic(s,s.room.special==='rift'?87:s.room.special==='arena'?rareRelic(s):undefined);s.prize=s.items.at(-1)}
+  if(s.room.kind!=='fight'&&!keeper){
+    const before=s.items.length
+    relic(s,s.room.special==='rift'?87:s.room.special==='arena'?rareRelic(s):undefined)
+    if(s.items.length>before)s.prize=s.items.at(-1)
+  }
   if(f.id===11)heal(s,15)
   s.offer=offer(s,s.room.kind!=='fight')
   s.picks=has(s,29)?2:1
@@ -1280,13 +1307,13 @@ function play(s,i,outcomes) {
   victory(s)
 }
 // 图鉴试战使用当前构筑的副本，固定于第十一层，不推进主线随机数。
-export function practice(source,id){
+export function practice(source,id,observe=(_,start)=>start()){
   const s=structuredClone({...source,moves:undefined})
   s.floor=11
   s.hp=s.max
   s.practice=true
   s.log=[]
-  enter(s,{kind:'boss',id:14+id,keeper:id})
+  observe(s,()=>enter(s,{kind:'boss',id:14+id,keeper:id}))
   return s
 }
 function next(s) {
@@ -1348,11 +1375,17 @@ function enter(s,r) {
     f.healLimit=s.level>=10?6:s.level>=4?8:10
     f.pollutes=(s.level>=4&&(r.kind==='elite'||r.id===11))||
       (s.level>=5&&r.kind==='boss'&&(s.level>=6||s.floor%10===0))||(s.level>=8&&f.traits.length>0)
-    if(hasTrait(f,'坚韧'))f.armor+=12
-    if(has(s,87)){f.str+=2;f.reserve++}
-    if(s.path===8&&hexCount(s))s.fight.str+=3
-    equipSets(s)
-    turn(s)
+    openingFights.add(f)
+    try{
+      if(has(s,0))openingRelic(s,0,'必胜 +1')
+      if(has(s,14))openingRelic(s,14,'必胜 +1')
+      if(has(s,18))openingRelic(s,18,'力量 +2')
+      if(hasTrait(f,'坚韧')){f.armor+=12;openingEffect(s,'enemy',null,'敌方 · 坚韧','护甲 +12')}
+      if(has(s,87)){f.str+=2;f.reserve++;openingRelic(s,87,'力量 +2 · 能量 +1')}
+      if(s.path===8&&hexCount(s)){s.fight.str+=3;openingEffect(s,'talent',null,paths[s.path].name,'力量 +3')}
+      equipSets(s)
+      turn(s)
+    }finally{openingFights.delete(f)}
   }
 }
 export const restGain=s=>Math.floor((has(s,19)?35:23)*(s.level>=4 ? .75 : 1))
@@ -1617,4 +1650,7 @@ function equipSets(s){
   if(wall>=3)f.str++
   if(blood>=2)f.str++
   if(blood>=3)f.reserve++
+  if(luck>=2)openingEffect(s,'set',null,'千术套装','必胜 +1'+(luck>=3?' · 抽 1 张':''))
+  if(wall>=2)openingEffect(s,'set',null,'铁壁套装','护甲 +5'+(wall>=3?' · 力量 +1':''))
+  if(blood>=2)openingEffect(s,'set',null,'血誓套装','力量 +1'+(blood>=3?' · 能量 +1':''))
 }

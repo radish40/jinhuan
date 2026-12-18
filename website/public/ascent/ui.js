@@ -14,6 +14,7 @@ import {captureBattle} from './combat-events.js'
 import {playBattlePresentation,presentationLabels} from './battle-view.js'
 import {bindBattleHand,syncHandFold} from './battle-hand.js'
 import {gameWindow} from '../game-window.js'
+import {relicPicture,lootInfo,ownedLoot,newLoot,relicRibbon,receivedLoot,inventoryPanel,openingReport} from './relic-view.js'
 
 const battleFocusQuery='(max-width: 720px), (orientation: landscape) and (max-height: 540px) and (pointer: coarse)'
 export function openAscent(doc,uid,onPlaying,challenge) {
@@ -115,8 +116,10 @@ function collection(){
     cardsBy('诅咒',cardIds.filter(id=>card(id).penalty),'所有职业都可能在奇遇中受到诅咒，入手后立即附身。')+
     '<h3>遗物</h3>'+
     ['初始','普通','罕见','稀有','传说'].map(tier=>{
-      const group=relics.filter((_,i)=>relicTier(i)===tier)
-      return '<details><summary>'+tier+'遗物 · '+group.length+' 件</summary>'+group.map(([name,text])=>'<p><strong>'+name+'</strong>　'+text+'</p>').join('')+'</details>'
+      const group=relics.flatMap(([name,text],id)=>relicTier(id)===tier?[
+        `<li>${relicPicture('relic',id)}<div><strong>${name}</strong><p>${text}</p></div></li>`
+      ]:[])
+      return '<details><summary>'+tier+'遗物 · '+group.length+' 件</summary><ul class="relic-catalog">'+group.join('')+'</ul></details>'
     }).join('')
 }
 function codex(s){
@@ -240,12 +243,13 @@ function battleSupplies(s){
     <details><summary>遗物 ${s.items.length}${s.trophies.length?' · 信物 '+s.trophies.length:''}</summary><ul>${items+tokens||'<li>尚无遗物。</li>'}</ul></details>
   </section>`
 }
-function battle(s,illustrated,artPreview,backdrop){
+function battle(s,illustrated,artPreview,backdrop,opening){
   const board=content=>{
     if(!illustrated)return content
     const supplies=battleSupplies(s)
-    return artPreview?battleStage(s,true,backdrop,{supplies,content}):
-      `${supplies}<section class="battle-board" aria-label="战斗桌面">${battleStage(s,false,backdrop)}${content}</section>`
+    const ribbon=relicRibbon(s,opening)
+    return artPreview?battleStage(s,true,backdrop,{supplies,ribbon,content}):
+      `${supplies}${ribbon}<section class="battle-board" aria-label="战斗桌面">${battleStage(s,false,backdrop)}${content}</section>`
   }
   if(s.fight.bet)return board('<div class="battle-prompt">'+title('庄家邀约','押一把？','五成赢 2 能量，失败扣 6 生命。当前金币 '+s.cash+'，生命 '+s.hp)+button('bet','接受')+button('bet','拒绝 · 敌人 +8 甲',1)+button('bet','支付 15 金币',2,'',s.cash<15)+'</div>')
   if(s.fight.pledge?.length)return board('<div class="battle-prompt">'+title('终局庄家','收债','选一件遗物，暂时封印两个回合。')+s.fight.pledge.map((id,i)=>button('seal',relics[id][0]+' · '+relics[id][1],i,'choice')).join('')+'</div>')
@@ -278,7 +282,7 @@ function battle(s,illustrated,artPreview,backdrop){
     ${f.used>=16?'<p>本回合已出 '+f.used+' / 24 张牌。</p>':''}
     ${!playableNow&&!illustrated?'<p class="gold">暂无可用手牌，请结束回合。</p>':''}
     ${f.id===12?'<p>52D 在回合末生命不超过一半时进入狂怒，之后进攻 +4。</p>':''}`
-  if(!illustrated)return challengeInfo(s)+measures+info+hand
+  if(!illustrated)return relicRibbon(s,opening)+challengeInfo(s)+measures+info+hand
   const total=Math.max(3,f.energy+(f.paid||0))
   const orbs=Array.from({length:total},(_,i)=>`<i class="${i<f.energy?'lit':''}"></i>`).join('')
   const pile=(kind,label,ids)=>{
@@ -311,6 +315,7 @@ function merchandise({kind,id}){
   const symbol=relic?'✦ 遗物':kind==='heal'?'♥ 恢复':'✂ 精简'
   return `<span class="card tier-${tier}">
     <span class="card-head"><span class="card-title"><span class="sigil ${relic?'luck':kind==='heal'?'toxin':'guard'}">${symbol}</span> <b>${name}</b></span></span>
+    ${relic?relicPicture('relic',id):''}
     <span class="description">${text}</span>
   </span>`
 }
@@ -327,7 +332,7 @@ function shop(s){
   return title('夜市','夜市商店','购买后可以继续挑选。金币仅在本局有效。')+
     deckReadout(s)+'<div class="shop-grid">'+goods.join('')+'</div>'+button('leave','离开夜市 →')
 }
-function scene(s,illustrated,artPreview,backdrop){
+function scene(s,illustrated,artPreview,backdrop,opening,awarded){
   if(s.practice&&s.phase!=='battle')return title('图鉴试战 · '+keeperOf(s.room).name,s.phase==='won'?'试战胜利':'试战落败','主线进度未变。')+button('return','返回名录',0,'primary')
   switch(s.phase){
     case 'duplicate':return title('镜像之间','复制并强化一张牌','原牌仍留在牌组中。')+list(s.deck,(id,i)=>face(id,i,'duplicate'))+button('skip','跳过')
@@ -337,17 +342,19 @@ function scene(s,illustrated,artPreview,backdrop){
     case 'thief':return title('奇遇','命运的窃贼','失去 8 点最大生命带走一张异职稀有牌，或选择下方交易。')+
       list(s.stolen,(id,i)=>face(id,i,'steal',s.max<=8))+button('gift','接受噩梦，获得 '+roles[s.giftIndex].name+'天赋 · '+gifts[s.giftIndex])+button('leave','收下 15 金币离开')
     case 'route':return route(s,illustrated,artPreview)
-    case 'battle':return battle(s,illustrated,artPreview,backdrop)
+    case 'battle':return battle(s,illustrated,artPreview,backdrop,opening)
     case 'pass':{
       const n=chapter(s.floor),hidden=s.floor===30
       return title(chapters[n]+' · 已攻克',hidden?'两枚封印，一张旧票':'下一站 · '+chapters[n+1],
         ['52D 把另一半票推过来。接缝处浮出四十八个名字。','长街的灯逐盏熄灭。尽头的王座，正等着下一位挑战者。','票背的两枚封印亮了起来。你可以带着胜利离开，也可以再赌一次。'][n])+
-        (keeperOf(s.room)?'<p>获得信物 · '+keeperOf(s.room).item+'　'+keeperOf(s.room).boon+'</p>':'')+
+        receivedLoot(awarded)+
         '<p>保留当前构筑和金币，继续时恢复 '+chapterHeal(s)+' 点生命。第 13 和 23 层的试炼各有一枚封印。</p>'+
         button('ascend',hidden?'进入隐藏终章':'继续登阶 →',0,'primary')+(hidden?button('finish','收下胜利'):'')
     }
-    case 'reward':return title('战斗胜利',s.items.includes(29)?'贪婪之冠 · 还需选 '+s.picks+' 张':'带走一张牌',keeperOf(s.room)?'信物 · '+keeperOf(s.room).item+'　'+keeperOf(s.room).boon+(s.room.trial?' 已获得一枚封印。':''):s.prize!=null?'获得遗物「'+relics[s.prize].slice(0,2).join('」 · '):s.items.includes(29)?'本次必须选择两张牌。':'点击收下，也可以保持精简的牌组。')+
-      deckReadout(s)+list(s.offer,(id,i)=>face(id,i,'take',false,false,undefined,s))+(s.items.includes(29)?'':button('skip','不加牌 · 继续 →'))
+    case 'reward':return title('战斗胜利',s.items.includes(29)?'贪婪之冠 · 还需选 '+s.picks+' 张':'带走一张牌',
+      s.items.includes(29)?'本次必须选择两张牌。':'从以下卡牌选一张，或不加牌继续。')+
+      receivedLoot(awarded)+(s.room.trial?'<p class="gold">已获得一枚封印。</p>':'')+
+      deckReadout(s)+`<section aria-label="卡牌奖励">${list(s.offer,(id,i)=>face(id,i,'take',false,false,undefined,s))}</section>`+(s.items.includes(29)?'':button('skip','不加牌 · 继续 →'))
     case 'event':{
       const [name,line,...choices]=events[s.room.id]
       if(!eventAllowed(s,0)&&!eventAllowed(s,1))return title('奇遇',name,'当前无法达成任何条件。')+button('leave','离开')
@@ -480,6 +487,9 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
   css.rel='stylesheet';css.href=new URL('./style.css',import.meta.url).href
   const panel=doc.createElement('article')
   root.append(css,panel)
+  const relicCss=doc.createElement('link')
+  relicCss.rel='stylesheet';relicCss.href=new URL('./relics.css',import.meta.url).href
+  panel.before(relicCss)
   if(artPreview){
     const visual=doc.createElement('link')
     visual.rel='stylesheet';visual.href=new URL('./art-preview.css',import.meta.url).href
@@ -505,13 +515,35 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
   let audio=null
   const reduce=doc.defaultView.matchMedia('(prefers-reduced-motion: reduce)')
   const narrowBattle=doc.defaultView.matchMedia(battleFocusQuery)
-  let battleMenu
+  let battleMenu,relicDialog
   function closeBattleMenu(){
     if(!battleMenu)return
     battleMenu.close()
     battleMenu.remove()
     battleMenu=null
     panel.querySelector('.battle-menu-toggle')?.setAttribute('aria-expanded','false')
+  }
+  function closeRelicDialog(){
+    if(!relicDialog)return
+    const dialog=relicDialog
+    relicDialog=null
+    dialog.close()
+    dialog.remove()
+  }
+  function showRelicDialog(label,html,buttonLabel='关闭'){
+    closeRelicDialog()
+    const sheet=doc.createElement('dialog')
+    sheet.className='relic-dialog'
+    sheet.setAttribute('aria-label',label)
+    sheet.innerHTML=`<div class="relic-dialog-head"><h2>${label}</h2><button type="button" data-act="closeRelic" autofocus>${buttonLabel}</button></div><div class="relic-dialog-body">${html}</div>`
+    sheet.addEventListener('close',()=>{
+      if(relicDialog!==sheet)return
+      sheet.remove()
+      relicDialog=null
+    })
+    relicDialog=sheet
+    panel.append(sheet)
+    sheet.showModal()
   }
   function syncBattleFocus(){
     const active=artPreview&&narrowBattle.matches&&panel.classList.contains('in-battle')
@@ -604,6 +636,20 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
   let selected=roles[0]
   const fresh=()=>create(crypto.getRandomValues(new Uint32Array(1))[0],selected.id)
   let s,mainRun,view='',saved=true,home=true
+  const sampleRun=demo?.screen==='loot'||demo?.screen==='reward'
+  let opening=[],openingFight,initialDemoTape,recentLoot=[],recentLootRun
+  function keepOpening(tape){
+    if(!s.fight||!tape)return
+    openingFight=s.fight
+    opening=tape.events.filter(event=>event.type==='openingEffect').map(event=>event.detail)
+  }
+  function battleLoot(){
+    const token=keeperOf(s.room)
+    return [
+      s.prize!=null&&s.phase==='reward'&&s.items.includes(s.prize)&&lootInfo('relic',s.prize),
+      token&&s.trophies.includes(token.id)&&lootInfo('token',token.id)
+    ].filter(Boolean)
+  }
   s=load(key)
   if(!s&&key!==legacyKey){
     const legacy=load(legacyKey)
@@ -617,14 +663,32 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
   if(demo){
     selected=roles.find(r=>r.id===demo.role)||roles[0]
     if(demo.screen==='roles'){view='roles';illustrated=true}
+    else if(demo.screen==='loot'){
+      s=fresh()
+      s.room={kind:'event',id:0}
+      s.phase='event'
+      home=false
+    }
+    else if(demo.screen==='reward'){
+      s=create(52,'gambler')
+      Object.assign(s.route[0][0],{kind:'elite',id:8})
+      act(s,'enter',0)
+      Object.assign(s.fight,{hp:1,armor:0,hand:[0,1,2]})
+      home=false
+    }
     else if(demo.screen==='battle'){
       mainRun=s
-      s=practice(create(52,selected.id),demo.boss??[0,16,32,47][demo.backdrop]??0)
+      const start=create(52,selected.id)
+      if(demo.opening)start.items=[...new Set([...start.items,9,10,18,30])]
+      s=practice(start,demo.boss??[0,16,32,47][demo.backdrop]??0,(run,enter)=>{initialDemoTape=captureBattle(run,enter)})
       illustrated=true
       if(s.role==='berserker')s.fight.fury=4
       if(s.role==='reaper')s.fight.souls=3
       if(s.role==='alchemist')s.fight.mix=[0,1]
       if(s.role==='gambler')s.fight.hand[0]=2
+      keepOpening(initialDemoTape)
+      // Demo-only setup is already in the rendered battle state.
+      if(!demo.opening)initialDemoTape=null
     }
   }
   if(onPlaying?.resume?.playing){
@@ -642,7 +706,7 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     view='roles'
   }
   function finishRun(){
-    if(s.practice||s.recorded||!['won','lost'].includes(s.phase))return
+    if(s.practice||sampleRun||s.recorded||!['won','lost'].includes(s.phase))return
     const won=s.phase==='won'
     if(won&&!s.daily&&!onPlaying?.scores)progress.best[s.role]=Math.max(progress.best[s.role]??-1,s.level??0)
     progress.history.unshift({role:s.role,level:s.level??0,won,floor:s.floor,seed:s.initialSeed,awake:s.awake,deck:s.deck})
@@ -668,7 +732,7 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     }).catch(()=>{if(s===run)notice='群榜核验失败，可在结算页重试。'}).finally(()=>{pending.delete(run);if(s===run)render()})
   }
   function save(){
-    if(s.practice)return
+    if(s.practice||sampleRun)return
     try{localStorage.setItem(key,JSON.stringify(s));saved=true}catch{saved=false}
   }
   function centerMap(){
@@ -682,6 +746,7 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
   function renderEdition(keepScroll){
     if(disposed||sceneAnimation)return
     closeBattleMenu()
+    closeRelicDialog()
     const previousTop=keepScroll?viewport.scrollTop:0
     panel.style.minHeight=''
     panel.classList.remove('in-battle')
@@ -739,7 +804,7 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     panel.classList.remove('on-cover')
     const start=chapter(s.floor)*10
     const main=view==='codex'?codex(s):deck?title('本局牌组','全部 '+s.deck.length+' 张','按获得顺序排列，⁺ 表示已经强化。')+deckReadout(s)+list(s.deck,(id,i)=>face(id,i)):
-      help?rules:scene(s,illustrated,artPreview,demo?.screen==='battle'&&s.practice?demo.backdrop:undefined)
+      help?rules:scene(s,illustrated,artPreview,demo?.screen==='battle'&&s.practice?demo.backdrop:undefined,openingFight===s.fight?opening:[],battleLoot())
     const showMap=illustrated&&s.phase==='route'&&!view
     const showBattle=illustrated&&s.phase==='battle'&&!view
     panel.classList.toggle('in-battle',showBattle)
@@ -751,7 +816,7 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
         const floor=start+i+1
         return '<span title="第 '+floor+' 层" class="'+(floor===s.floor?'current':floor<s.floor?'done':'')+'">'+(floor<s.floor?'✓':rooms[0].trial?'◆':rooms[0].kind==='boss'?'♛':floor)+'</span>'
       }).join('')+'</div>'}
-      <div class="layout${showMap?' map-layout':showBattle?' battle-layout':''}"><main>${view?button('backView','← 回到本局'):''}${main}</main>
+      <div class="layout${showMap?' map-layout':showBattle?' battle-layout':''}"><main>${view?button('backView','← 回到本局'):''}${s.phase==='battle'&&!view?'':relicRibbon(s)}${main}</main>
       <aside>${s.inverse?`<p>逆位 · ${inversions[s.role]}</p>`:''}${s.awake?`<p><b>${s.awake}</b> · ${awakenings[role.id].find(([name])=>name===s.awake)?.[1]}</p>`:''}${s.gift!=null?`<p>窃取天赋 · ${gifts[s.gift]}</p>`:''}${s.path?`<p>${paths[s.path].name} · ${paths[s.path].tip}</p>`:''}${suitList(s)}${role.talent?`<section><h3>职业天赋 · ${role.talent.name}</h3><p>${role.talent.text}${s.fight&&role.talent.when==='firstFail'&&s.fight.failures?'（首败护甲已触发）':''}</p></section>`:''}${s.trophies.length?'<section><h3>守关信物 · '+s.trophies.length+'</h3>'+s.trophies.map(id=>'<p><strong>'+keepers[id].item+'</strong>　'+keepers[id].boon+'</p>').join('')+'</section>':''}<section><h3>随身遗物 · ${s.items.length}</h3>${s.items.map(id=>'<p><b class="gold">'+relics[id][0]+'</b>　'+relics[id][1]+'</p>').join('')}</section>
       <section><h3>牌桌记录</h3><ol aria-live="polite">${s.log.map(line=>'<li>'+line+'</li>').join('')}</ol></section></aside></div>`
     if(showBattle){
@@ -842,6 +907,24 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     if(a==='combatMenu'){openBattleMenu(b);return}
     if(battleMenu?.contains(b))closeBattleMenu()
     if(a==='combatMenuClose')return
+    if(a==='closeRelic'){closeRelicDialog();return}
+    if(a==='relicBag'||a==='inspectLoot'||a==='inventoryItem'){
+      const items=ownedLoot(s),selected=a==='relicBag'?0:Number(b.dataset.i)
+      const html=inventoryPanel(s,items,selected)
+      if(a==='inventoryItem'&&relicDialog){
+        const markup=doc.createElement('template');markup.innerHTML=html
+        relicDialog.querySelector('.relic-bag-detail').replaceChildren(...markup.content.querySelector('.relic-bag-detail').childNodes)
+        for(const choice of relicDialog.querySelectorAll('[data-act="inventoryItem"]'))choice.setAttribute('aria-pressed',String(choice===b))
+      }else{
+        const recent=recentLootRun===s&&recentLoot.length?receivedLoot(recentLoot):''
+        showRelicDialog('随身遗物与信物',recent+html)
+      }
+      return
+    }
+    if(a==='openingReport'){
+      showRelicDialog('开局生效',openingReport(openingFight===s.fight?opening:[]))
+      return
+    }
     if(a==='skipMotion'){sceneAnimation?.abort();return}
     if(a==='mapKind'){
       const map=b.closest('.ink-map'),active=b.getAttribute('aria-pressed')==='true'
@@ -880,7 +963,7 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
       return
     }
     if(a==='retry'){submit(s);return}
-    let tape
+    let tape,acquired=[]
     const useMotion=illustrated&&!reduce.matches
     const stage=useMotion?panel.querySelector('.ascent-arena'):null
     if(a==='daily'){
@@ -897,7 +980,7 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     }
     else if(a==='records'){view='records';notice='';sync()}
     else if(a==='resume'){home=false;view=''}
-    else if(a==='practice'){mainRun=s;s=practice(s,Number(b.dataset.i));view=''}
+    else if(a==='practice'){mainRun=s;s=practice(s,Number(b.dataset.i),(run,enter)=>{tape=captureBattle(run,enter)});view=''}
     else if(a==='return'){s=mainRun;mainRun=null;view='codex'}
     else if(a==='roles'){selected=roleOf(s);view='roles';level=s.level||0;inverse=false;sync()}
     else if(a==='role'){
@@ -925,54 +1008,65 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
       }
       else {
         const i=Number(b.dataset.i)
+        const before=ownedLoot(s)
         if(!s.practice&&s.moves&&!['won','lost'].includes(s.phase))s.moves.push([a,i])
-        if(useMotion&&(s.phase==='battle'||a==='enter'))tape=captureBattle(s,()=>act(s,a,i))
+        if((useMotion&&s.phase==='battle')||a==='enter'||s.phase==='reward')tape=captureBattle(s,()=>act(s,a,i))
         else act(s,a,i)
+        acquired=newLoot(before,ownedLoot(s))
+        if(acquired.length){recentLoot=acquired;recentLootRun=s}
         finishRun()
       }
       save()
     }
+    const newFight=!tape?.start&&!!tape?.end
+    if(newFight)keepOpening(tape)
     function finish(){
       render(old==='battle'&&s.phase==='battle'&&prior===view&&wasHome===home)
       if(view==='codex')filterRoster()
       if(old!==s.phase||prior!==view||wasHome!==home)host.scrollIntoView({block:'start'})
+      if(acquired.length&&!['reward','pass','won'].includes(s.phase))showRelicDialog('获得新物品',receivedLoot(acquired),'继续')
     }
-    function animateAction(arena,entry=false){
-      const controller=new AbortController()
-      sceneAnimation=controller
-      panel.setAttribute('data-resolving','')
-      panel.querySelector('.layout')?.setAttribute('aria-busy','true')
-      const skipHost=arena.querySelector('.combat-right')||panel
-      skipHost.insertAdjacentHTML('beforeend',button('skipMotion','跳过演出',0,'battle-skip'))
-      void playBattlePresentation(arena,s,tape,a,b,{speed:fast?2:1,signal:controller.signal,sound,entry}).catch(error=>{
-        console.error('高塔战斗演出',error)
-      }).finally(()=>{
-        sceneAnimation=null
-        panel.removeAttribute('data-resolving')
-        panel.querySelector('.layout')?.removeAttribute('aria-busy')
-        panel.querySelector('.battle-skip')?.remove()
-        if(!disposed){
-          finish()
-          if(a==='end'&&!controller.signal.aborted)panel.querySelector('.battle-canvas .battle-hand')?.classList.add('hand-dealing')
-          const ticker=panel.querySelector('[data-ticker]')
-          if(ticker&&arena.dataset.resultLabel)ticker.textContent=arena.dataset.resultLabel
-        }
-      })
-    }
-    if(stage&&tape&&(tape.events.length||presentationLabels[a]))animateAction(stage)
+    if(stage&&tape&&(tape.events.length||presentationLabels[a]))animateAction(stage,tape,a,b,finish)
     else{
       finish()
-      const arena=tape?.end&&a==='enter'&&panel.querySelector('.ascent-arena')
-      if(arena)animateAction(arena,true)
+      const arena=useMotion&&newFight&&panel.querySelector('.ascent-arena')
+      if(arena)animateAction(arena,tape,a,b,finish,true)
     }
   })
+  function animateAction(arena,tape,a,b,finish,entry=false){
+    const controller=new AbortController()
+    sceneAnimation=controller
+    panel.setAttribute('data-resolving','')
+    panel.querySelector('.layout')?.setAttribute('aria-busy','true')
+    const skipHost=arena.querySelector('.combat-right')||panel
+    skipHost.insertAdjacentHTML('beforeend',button('skipMotion','跳过演出',0,'battle-skip'))
+    void playBattlePresentation(arena,s,tape,a,b,{speed:fast?2:1,signal:controller.signal,sound,entry}).catch(error=>{
+      console.error('高塔战斗演出',error)
+    }).finally(()=>{
+      sceneAnimation=null
+      panel.removeAttribute('data-resolving')
+      panel.querySelector('.layout')?.removeAttribute('aria-busy')
+      panel.querySelector('.battle-skip')?.remove()
+      if(!disposed){
+        finish()
+        if(a==='end'&&!controller.signal.aborted)panel.querySelector('.battle-canvas .battle-hand')?.classList.add('hand-dealing')
+        const ticker=panel.querySelector('[data-ticker]')
+        if(ticker&&arena.dataset.resultLabel)ticker.textContent=arena.dataset.resultLabel
+      }
+    })
+  }
   render()
+  if(initialDemoTape&&!reduce.matches){
+    const arena=panel.querySelector('.ascent-arena')
+    if(arena)animateAction(arena,initialDemoTape,'enter',null,render,true)
+  }
   sync()
   return ()=>{
     disposed=true
     viewport.style.overflowAnchor=priorAnchor
     narrowBattle.removeEventListener('change',syncBattleFocus)
     closeBattleMenu()
+    closeRelicDialog()
     host.removeAttribute('data-battle-focus')
     clearTimeout(hold)
     disposeHand()
