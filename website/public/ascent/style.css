@@ -626,7 +626,7 @@ article:has(.last-bet){background:linear-gradient(150deg,#401b1c,#141519 65%)}
 .battle-hand{overflow-x:auto;padding:4px 9px 7px;scrollbar-color:#ae8261 #2a212a;overscroll-behavior-inline:contain}
 .battle-hand .cards{display:flex;justify-content:safe center;gap:7px;min-width:max-content;margin:5px auto;align-items:stretch}
 .battle-hand .card{width:clamp(128px,14vw,176px);min-height:172px;flex:none;padding-top:8px;gap:4px}
-.battle-hand .card:enabled:hover{filter:brightness(1.11);outline-offset:0}
+.battle-hand .card:enabled:hover:not([data-act="inspectHand"]){filter:brightness(1.11);outline-offset:0}
 .battle-hand .card .description{font-size:12px;line-height:1.4}
 .battle-hand .card small{font-size:11px}
 .battle-hand .card .prediction{font-size:12px}
@@ -714,7 +714,8 @@ article:has(.last-bet){background:linear-gradient(150deg,#401b1c,#141519 65%)}
 .battle-hand .card:enabled{outline:1px solid #9dc2b591;outline-offset:-1px}
 .battle-hand .card:enabled:is(:hover,:focus-visible){position:relative;z-index:3;rotate:0deg;translate:0 -5px;outline:2px solid #c6ede4;outline-offset:-2px}
 .battle-hand .card[data-low-energy="true"] .cost{border-color:#c77e77;color:#ffc8b1;background:#472b37}
-.battle-hand .card[data-act="inspectHand"] .card-head{opacity:.82}
+.battle-hand .card[data-act="inspectHand"]{filter:grayscale(1);opacity:.6}
+.battle-hand .card[data-act="inspectHand"].hand-selected{opacity:.78}
 .hand-preview .hand-inspect-notice{color:#faad9f;font-weight:700}
 .pixel-preview .hand-preview .hand-inspect-notice,.roses-preview .hand-preview .hand-inspect-notice{color:#713739}
 .battle-hand .card.hand-dragging{opacity:.50}

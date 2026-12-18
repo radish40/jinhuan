@@ -69,7 +69,7 @@
  .pixel-preview .cover .home-tarot{width:min(63vw,36vh,250px)}
  .pixel-preview .role-info .arcana{color:#ddcca7}
 }
-.pixel-preview .battle-canvas .battle-hand .card:enabled:hover{filter:none}
+.pixel-preview .battle-canvas .battle-hand .card:enabled:hover:not([data-act="inspectHand"]){filter:none}
 
 /* Backgrounds support the battle; the same continuous surface extends behind the hand. */
 .pixel-preview .battle-canvas .combat-painting{image-rendering:pixelated;opacity:.56;object-position:center 57%}
