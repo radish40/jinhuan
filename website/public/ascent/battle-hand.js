@@ -1,3 +1,5 @@
+import {termButton} from './combat-terms.js'
+
 // An inspect-only card is selectable, but cannot arm a target or issue a play.
 export function bindBattleHand(panel){
   const doc=panel.ownerDocument
@@ -61,7 +63,8 @@ export function bindBattleHand(panel){
     const source=card.getBoundingClientRect()
     preview=doc.createElement('aside')
     preview.className='hand-preview'
-    preview.setAttribute('aria-hidden','true')
+    const terms=selection?.card===card&&card.dataset.terms?.split(' ').filter(Boolean)
+    if(!terms?.length)preview.setAttribute('aria-hidden','true')
     const math=card.querySelector('.roll-body[title],.prediction[title]')?.title
     if(card.closest('.battle-canvas')){
       preview.classList.add('hand-lift')
@@ -92,12 +95,15 @@ export function bindBattleHand(panel){
       text.textContent=math?.includes(card.dataset.rule)?math:[card.dataset.rule,math].filter(Boolean).join('\n')
       preview.append(name,text)
     }
+    if(terms?.length){
+      preview.insertAdjacentHTML('afterbegin',`<div class="hand-terms" aria-label="卡牌术语">${terms.map(name=>termButton(name)).join('')}</div>`)
+    }
     panel.append(preview)
-    const bounds=preview.getBoundingClientRect()
     const win=doc.defaultView
-    const center=Math.max(bounds.width/2+7,Math.min(win.innerWidth-bounds.width/2-7,source.left+source.width/2))
+    const halfWidth=preview.offsetWidth/2
+    const center=Math.max(halfWidth+7,Math.min(win.innerWidth-halfWidth-7,source.left+source.width/2))
     preview.style.left=center+'px'
-    preview.style.top=Math.max(8,source.top-bounds.height-9)+'px'
+    preview.style.top=Math.max(8,source.top-preview.offsetHeight-9)+'px'
   }
   function cancelDrag(){
     clearTimeout(held)
@@ -175,6 +181,7 @@ export function bindBattleHand(panel){
       return
     }
     if(panel.hasAttribute('data-resolving'))return
+    if(e.target.closest?.('[data-act="combatTerm"], .combat-term-dialog'))return
     if(e.target.closest?.('[data-confirm-target]')){
       clearPreview()
       e.preventDefault();e.stopImmediatePropagation()
@@ -196,12 +203,13 @@ export function bindBattleHand(panel){
       select(card)
     }
   }
-  const key=e=>{if(e.key==='Escape'&&(drag||preview||selection)){e.preventDefault();e.stopPropagation();cancelDrag();clearPreview();clearSelection()}}
+  const key=e=>{if(e.key==='Escape'&&!e.target.closest?.('dialog')&&(drag||preview||selection)){e.preventDefault();e.stopPropagation();cancelDrag();clearPreview();clearSelection()}}
   const beginInspect=e=>{if(e.pointerType==='mouse'&&!selection&&cardAt(e.target)!==cardAt(e.relatedTarget))inspect(cardAt(e.target))}
   const endInspect=e=>{if(e.pointerType==='mouse'&&!selection&&cardAt(e.target)!==cardAt(e.relatedTarget))clearPreview()}
-  const focus=e=>{if(e.target.matches(':focus-visible'))inspect(cardAt(e.target))}
+  const focus=e=>{const card=cardAt(e.target);if(card&&e.target.matches(':focus-visible'))inspect(card)}
+  const blur=e=>{if(!selection&&!preview?.contains(e.relatedTarget))clearPreview()}
   const events=[['pointerdown',down],['pointermove',move],['pointerup',up],['pointercancel',cancelDrag],['lostpointercapture',cancelDrag],
-    ['pointerover',beginInspect],['pointerout',endInspect],['focusin',focus],['focusout',clearPreview],['keydown',key],['click',click,true]]
+    ['pointerover',beginInspect],['pointerout',endInspect],['focusin',focus],['focusout',blur],['keydown',key],['click',click,true]]
   for(const [type,handler,capture] of events)panel.addEventListener(type,handler,capture)
   return ()=>{cancelDrag();clearPreview(false);clearSelection();for(const [type,handler,capture] of events)panel.removeEventListener(type,handler,capture)}
 }

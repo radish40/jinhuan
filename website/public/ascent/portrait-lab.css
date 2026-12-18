@@ -81,7 +81,7 @@
  .portrait-lab .battle-canvas .battle-career .profession{display:block}
  .portrait-lab .battle-career .profession>b{display:block;min-height:18px;text-align:right;font-size:10px;color:#e8dac1}
  .portrait-lab .battle-career .profession>div{display:flex;align-items:stretch;gap:4px;flex-wrap:wrap}
- .portrait-lab .battle-career :is(.profession,.bankroll,.wager,.fury) button{min-height:30px}
+ .portrait-lab .battle-career :is(.profession,.bankroll,.wager,.fury) button:not(.combat-term){min-height:30px}
  .portrait-lab .battle-career :is(.summon-actions,.bury-actions){display:flex;flex-wrap:wrap;gap:3px;flex:1 1 max-content;max-width:100%}
  .portrait-lab .battle-career .summon-short{display:none}
  .portrait-lab .battle-career .summon-full{display:inline}

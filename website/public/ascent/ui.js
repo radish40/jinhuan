@@ -13,6 +13,7 @@ import {burstDamage,debtCost,forecast,paths,canExchange,eventCard,drainGain,limi
 import {captureBattle} from './combat-events.js'
 import {playBattlePresentation,presentationLabels} from './battle-view.js'
 import {bindBattleHand} from './battle-hand.js'
+import {cardTerms,careerTerms,combatTerms,termButton} from './combat-terms.js'
 import {gameWindow} from '../game-window.js'
 import {relicPicture,lootInfo,ownedLoot,newLoot,relicRibbon,receivedLoot,inventoryPanel,openingReport} from './relic-view.js'
 
@@ -93,7 +94,7 @@ export function face(id,i,action,disabled=false,compare=false,cost,state,selecta
     const inspectOnly=selectable&&disabled&&exhausted
     const description=inspectOnly?`能量不足，仅可查看。${c.text}`:c.text
     return `<button type="button" class="${cls}" ${traits} data-act="${inspectOnly?'inspectHand':'play'}" data-i="${i}" data-aim="${offense?'enemy':'hero'}"
-      data-rule="${attribute(c.text)}" aria-description="${attribute(description)}"${selectable?' aria-pressed="false"':''} data-low-energy="${exhausted}" style="${palette}--card-angle:${fan*1.65}deg;--card-rise:${Math.abs(fan)*2}px" ${disabled&&!inspectOnly?'disabled':''}>${copy}</button>`
+      data-rule="${attribute(c.text)}" data-terms="${cardTerms(c,state.role).join(' ')}" aria-description="${attribute(description)}"${selectable?' aria-pressed="false"':''} data-low-energy="${exhausted}" style="${palette}--card-angle:${fan*1.65}deg;--card-rise:${Math.abs(fan)*2}px" ${disabled&&!inspectOnly?'disabled':''}>${copy}</button>`
   }
   return action?`<button type="button" class="${cls}" ${traits} style="${palette}" data-act="${action}" data-i="${i}" ${disabled?'disabled':''}>${copy}</button>`:
     `<span class="${cls}" ${traits} style="${palette}">${copy}</span>`
@@ -171,7 +172,7 @@ function furyPanel(s,compact){
   const price=s.awake==='嗜血之王'?3:4
   const locked=f.spent||f.fury<price
   return `<div class="fury">
-    <div><b>血怒　${f.fury} / 12</b>　每段伤害 +${furyPower(s)}
+    <div><b>${termButton('血怒')}　${f.fury} / 12</b>　每段伤害 +${furyPower(s)}
       <div class="rage-meter">${Array.from({length:12},(_,i)=>'<i class="'+(i<f.fury?'lit':'')+'"></i>').join('')}</div>
     </div>
     ${compact&&!f.burst?'':`<p aria-live="polite">${f.burst?'狂击就绪 · 本回合下次攻击 +'+f.burst:f.burstUsed?'狂击已结算':f.spent?'饮血已用 · 恢复生命':'狂击需 '+price+' 血怒，饮血需 4 · 饮血每 3 伤回 1，整场一次。'}</p>`}
@@ -185,24 +186,24 @@ function professionPanel(s,compact=false){
   let line='',controls='',tip=''
   const blocked=f.used>=24||f.jobUsed
   if(s.role==='sentinel'){
-    line='架势 · '+stanceNames[f.stance]+(f.thorn?'　额外反伤 '+f.thorn:'')
+    line=termButton('架势')+' · '+stanceNames[f.stance]+(f.thorn?'　额外'+termButton('反伤')+' '+f.thorn:'')
     controls=stanceNames.map((name,i)=>button('stance',name,i,i===f.stance?'primary':'',blocked||i===f.stance)).join('')
-    tip='每回合可换一次。坚守保留一半护甲，反击完防反伤 7，破阵消耗至多 4 甲，每甲增伤 2。'
+    tip=combatTerms.架势.join(' ')
   }else if(s.role==='alchemist'){
-    line='蒸馏　'+Array.from({length:3},(_,i)=>materials[f.mix[i]]||'◇').join(' · ')
+    line=termButton('蒸馏')+'　'+Array.from({length:3},(_,i)=>materials[f.mix[i]]||'◇').join(' · ')
     controls=materials.map((name,i)=>button('mix','注入'+name,i,'vial v'+i,blocked)).join('')
-    tip='每回合可注入一次，主动施毒自动注入毒素。满三瓶触发，每毒 +1 毒，每火 3 伤，每霜 2 甲。毒火消耗至多 8 毒造成 1.5 倍伤害（向上取整），每战首次火霜虚弱、首次三霜冻结，三火额外 6 伤。'
+    tip=combatTerms.蒸馏.join(' ')
   }else if(s.role==='pact'){
-    line='契约 · '+(f.debts.map((d,i)=>'第 '+d.due+' 回合还 '+debtCost(s,i)+' 能量').join(' / ')||'无欠款')
+    line=termButton('契约')+' · '+(f.debts.map((d,i)=>'第 '+d.due+' 回合还 '+debtCost(s,i)+' 能量').join(' / ')||'无欠款')
     controls=button('borrow',s.inverse?'借 2 能量':'借 1 能量',0,'',blocked||f.energy+f.paid>=10)+button('redeem','赎契 · 1 费',0,'',blocked||!f.energy||!f.haunts.length)
     tip=roleOf(s).talent.text
   }else if(s.role==='magician'){
-    line='袖藏 '+f.sleeve.length+' / 3'
+    line=termButton('袖藏')+' '+f.sleeve.length+' / 3'
     controls=f.sleeve.map(({id},i)=>button('retrieve','取回 '+card(id).name,i,'',f.hand.length>=12||blocked)).join('')
     if(f.stashed<(s.awake==='千面'?2:1)&&f.sleeve.length<3)controls+='<details><summary>选择手牌藏入袖中</summary>'+f.hand.map((id,i)=>button('stashCard',card(id).name,i,'',blocked)).join('')+'</details>'
     tip=roleOf(s).talent.text
   }else if(s.role==='reaper'){
-    line='灵魂 '+f.souls+' / 9　亡者 '+f.dead+'　随从 '+f.army.length+' / 3'
+    line=termButton('灵魂')+' '+f.souls+' / 9　'+termButton('亡者')+' '+f.dead+'　'+termButton('随从')+' '+f.army.length+' / 3'
     const summons=spirits.map((name,i)=>button('summon',`<span class="summon-short">召${name}</span><span class="summon-full">召唤${name}</span>`,i,'summon-action',blocked||!f.souls||f.army.length>=3)).join('')
     const sacrifices=f.army.map(({kind,life},i)=>button('bury',`<span class="bury-label">献祭 ${spirits[kind]}</span> <small>余 ${life} 次</small>`,i,'bury-action',blocked)).join('')
     controls=`<div class="summon-actions">${summons}</div>${sacrifices?`<div class="bury-actions">${sacrifices}</div>`:''}`
@@ -220,12 +221,12 @@ function wager(s,compact=false){
   const risk=intent(s).attack===undefined?'本回合无进攻惩罚':'本回合敌攻 +3（虚弱前）'
   const result=[...(f.lastCheck||'')].map(die).join('')
   return `<div class="bankroll">
-    <b class="tokens" aria-live="polite" title="仅本场使用。自然判定成功 +2，加注成功 +3，必胜和改判不产筹码。">筹码 ${f.chips} / ${limits.chips}</b>
+    <b class="tokens" aria-live="polite">${termButton('筹码',`筹码 ${f.chips} / ${limits.chips}`)}</b>
     ${compact?'':`<small>${f.exchanged?'本回合已兑换':s.awake==='赌场大亨'?'剩余兑换 '+(2-f.exchanges)+' 次':'每回合二选一'}</small>`}
     <div>${button('buyFix','6 枚换 2 次必胜',0,'',!canExchange(s,'buyFix'))}
     ${button('buyEnergy','8 枚换 1 能量',0,'',!canExchange(s,'buyEnergy'))}</div>
   </div>`+(s.role!=='gambler'?'':`<div class="wager${f.raising?' raised':''}">
-    <div>${compact?'':'<b class="gold">♠ 赌徒</b>　'}下次判定 <strong>${odds(s)}</strong>${result?'<span class="dice history-dice" aria-label="上次判定">上次 '+result+'</span>':''}</div>
+    <div>${compact?'':'<b class="gold">♠ 赌徒</b>　'}${termButton('判定','下次判定')} <strong>${odds(s)}</strong>${result?'<span class="dice history-dice" aria-label="上次判定">上次 '+result+'</span>':''}</div>
     ${compact&&!f.wagerResult?'':`<p aria-live="polite">${f.wagerResult||(f.raising?'只押第一枚，保留必胜和骰盅。':'')+(s.awake==='命运赌徒'?'押中 +'+6*chipMultiplier+' 筹码、2 能量并抽 2 张。押输最多丢 4 枚，下回合少抽 1 张，敌人进攻 +6，立即获得 1 次必胜。':'押中 +'+(s.awake==='赌场大亨'?4:3)*chipMultiplier+' 筹码、1 能量并抽 1 张。押输最多丢 2 枚，下回合少抽 1 张，'+risk+'。')}</p>`}
     ${button('raise',f.wagerResult?'本回合已押':f.raising?'撤销加注':'加注 · '+raiseOdds(s)+'%',0,f.raising?'primary':raiseOdds(s)<50?'raise-low':raiseOdds(s)>=75?'raise-high':'',!!f.wagerResult||(!available&&!f.raising))}
   </div>`)
@@ -383,6 +384,7 @@ function scene(s,illustrated,artPreview,backdrop,opening,awarded){
   }
 }
 const rules=`<h2>赌桌规矩</h2>
+${button('combatTerm','战斗术语')}
 <p>${goldLabel('金币')} 用于夜市购物和奇遇，整局保留。赌徒的战斗筹码独立结算，不能与金币兑换。</p>
 <p>赌徒每场起始有 3 枚筹码，上限 30。自然判定成功 +2，加注成功改为 +3。必胜、骰盅改判不额外产筹码。默认每回合兑换一次，战斗结束清空。</p>
 <p>手牌上限 12 张，每回合最多打出 24 张。单场战斗从第 ${fatigueStart} 回合起，回合末因疲劳失去 1 点生命，之后每回合多失去 1 点，无视护甲。能力牌打出后本场持续生效，消耗牌打出后本场移除。主动弃牌不包括回合结束时的自动弃牌。</p><p>诅咒每次入手都会附身，回合末依次反噬。打出、弃掉、净化都不会解咒。每回合可用「厄运转嫁」解除最早的一道附身并增加攻击伤害。转嫁不改变牌组咒数。牌组咒数按永久牌组中的诅咒张数加上本场「代价」生成的噩梦计算。净化只移除本场手牌，不扣咒数。</p>
@@ -540,12 +542,20 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     dialog.close()
     dialog.remove()
   }
-  function showRelicDialog(label,html,buttonLabel='关闭'){
+  function showRelicDialog(label,html,buttonLabel='关闭',kind=''){
+    const markup=`<div class="relic-dialog-head"><h2>${label}</h2><button type="button" data-act="closeRelic" autofocus>${buttonLabel}</button></div><div class="relic-dialog-body">${html}</div>`
+    if(kind&&relicDialog?.classList.contains(kind)){
+      relicDialog.setAttribute('aria-label',label)
+      relicDialog.innerHTML=markup
+      relicDialog.scrollTop=0
+      relicDialog.querySelector('[autofocus]').focus()
+      return
+    }
     closeRelicDialog()
     const sheet=doc.createElement('dialog')
-    sheet.className='relic-dialog'
+    sheet.className=`relic-dialog ${kind}`
     sheet.setAttribute('aria-label',label)
-    sheet.innerHTML=`<div class="relic-dialog-head"><h2>${label}</h2><button type="button" data-act="closeRelic" autofocus>${buttonLabel}</button></div><div class="relic-dialog-body">${html}</div>`
+    sheet.innerHTML=markup
     sheet.addEventListener('close',()=>{
       if(relicDialog!==sheet)return
       sheet.remove()
@@ -554,6 +564,19 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     relicDialog=sheet
     panel.append(sheet)
     sheet.showModal()
+  }
+  function showCombatTerm(term){
+    const rules=Object.hasOwn(combatTerms,term)&&combatTerms[term]
+    const role=roleOf(s)
+    const primary=s.phase==='battle'&&careerTerms[role.id]?.includes(term)
+    const awakening=primary&&awakenings[role.id]?.find(([name])=>name===s.awake)
+    const extras=primary?`${s.inverse?`<p><b>逆位</b>　${inversions[role.id]}</p>`:''}
+      ${awakening?`<p><b>${awakening[0]}</b>　${awakening[1]}</p>`:''}`:''
+    const related=primary?careerTerms[role.id].filter(name=>name!==term).map(name=>termButton(name)).join(''):''
+    const html=rules?`<div class="term-copy">${rules.map(text=>`<p>${text}</p>`).join('')}${extras}</div>
+      <div class="term-index">${related}<button type="button" data-act="combatTerm">全部术语</button></div>`:
+      `<div class="term-index">${Object.keys(combatTerms).map(name=>termButton(name)).join('')}</div>`
+    showRelicDialog(rules?term:'战斗术语',html,'返回','combat-term-dialog')
   }
   function syncBattleFocus(){
     const active=artPreview&&narrowBattle.matches&&panel.classList.contains('in-battle')
@@ -567,7 +590,8 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     const sheet=doc.createElement('dialog')
     sheet.className='combat-menu'
     sheet.setAttribute('aria-label','战斗菜单')
-    sheet.innerHTML=`<div class="combat-menu-head"><h2>战斗菜单</h2><button type="button" data-act="combatMenuClose" autofocus>返回战斗</button></div>`
+    sheet.innerHTML=`<div class="combat-menu-head"><h2>战斗菜单</h2><button type="button" data-act="combatMenuClose" autofocus>返回战斗</button></div>
+      <button type="button" data-act="combatTerm" aria-haspopup="dialog">战斗术语</button>`
     const nav=panel.querySelector(':scope > header nav')?.cloneNode(true)
     if(nav){nav.setAttribute('aria-label','战斗选项');sheet.append(nav)}
     if(compareLayout){
@@ -932,9 +956,10 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
       if(old!=='battle'||id===undefined||!playable(s,id,index))return
     }
     if(a==='combatMenu'){openBattleMenu(b);return}
-    if(battleMenu?.contains(b))closeBattleMenu()
+    if(battleMenu?.contains(b)&&a!=='combatTerm')closeBattleMenu()
     if(a==='combatMenuClose')return
     if(a==='closeRelic'){closeRelicDialog();return}
+    if(a==='combatTerm'){showCombatTerm(b.dataset.term);return}
     if(a==='relicBag'||a==='inspectLoot'||a==='inventoryItem'){
       const items=ownedLoot(s),selected=a==='relicBag'?0:Number(b.dataset.i)
       const html=inventoryPanel(s,items,selected)

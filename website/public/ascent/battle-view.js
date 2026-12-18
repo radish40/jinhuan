@@ -4,6 +4,7 @@ import {materials,spirits,stanceNames} from './careers.js'
 import {actorMotion,careerGlyph,careerMotion} from './career-motion.js'
 import {worldArt} from './world-art.js'
 import {openingReport} from './relic-view.js'
+import {termButton} from './combat-terms.js'
 
 const companionNames=[...spirits,'纸鸦']
 const paintedCompanions=['follower-bone','follower-ghost','follower-clay','follower-raven']
@@ -47,7 +48,7 @@ function mechanism(run,state){
   }
 }
 function mechanismHtml(run,state){
-  return mechanism(run,state).map(([label,value])=>`<span>${label} <b>${safe(value)}</b></span>`).join('')
+  return mechanism(run,state).map(([label,value])=>`<span>${termButton(label,`${label} <b>${safe(value)}</b>`)}</span>`).join('')
 }
 export function battleCompany(run,painted){
   return `<div class="battle-company" data-company>${run.fight.army.map((unit,i)=>companion(unit,i,painted)).join('')}</div>`
@@ -73,7 +74,7 @@ export function battleHud(run,name,painted,overhead=false,mobileEnergy=''){
 
 function statuses(state,side){
   const active=side==='hero'?[[state.str,'力量'],[state.haunts,'附身']]:[[state.power,'增攻'],[state.poison,'中毒'],[state.weak,'虚弱'],[state.mark,'易伤'],[state.stun?1:0,'冻结'],[state.rage?1:0,'狂怒']]
-  return active.filter(([value,label])=>value&&label).map(([value,label])=>`<span data-effect="${label}">${label}${value===1? '':` ${value}`}</span>`).join('')
+  return active.filter(([value,label])=>value&&label).map(([value,label])=>`<span data-effect="${label}">${termButton(label,label+(value===1?'':` ${value}`))}</span>`).join('')
 }
 function renderState(stage,run,state){
   if(!state)return

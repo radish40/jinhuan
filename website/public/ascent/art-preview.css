@@ -136,7 +136,7 @@
  .art-preview .battle-canvas .overhead-hud .battle-ticker{font-size:9px}
  .art-preview .battle-canvas .battle-actors .battle-company{max-width:32%}
  .art-preview .battle-canvas .battle-career :is(.profession,.fury,.bankroll,.wager){font-size:10px;gap:3px 4px;justify-content:center}
- .art-preview .battle-canvas .battle-career :is(button,summary){font-size:11px;min-height:31px;padding-inline:4px}
+ .art-preview .battle-canvas .battle-career :is(button,summary):not(.combat-term){font-size:11px;min-height:31px;padding-inline:4px}
  .art-preview .battle-canvas .battle-supplies{padding:4px 6px;column-gap:6px;font-size:10px;min-height:29px}
  .art-preview .battle-canvas .arena-title{font-size:10px}
  .art-preview .battle-canvas .battle-end{min-height:38px;font-size:12px;padding-inline:5px}
@@ -210,7 +210,7 @@
 }
 
 /* Ordinary controls: a flat fill, with no painted frame or permanent outline. */
-.art-preview :is(header,.cover,.role-page,.menu-view,.battle-canvas) button:not(:where(.tarot-card,.choice,.ink-node,.shop-buy,[data-confirm-target])),
+.art-preview :is(header,.cover,.role-page,.menu-view,.battle-canvas) button:not(:where(.tarot-card,.choice,.ink-node,.shop-buy,.combat-term,[data-confirm-target])),
 .art-preview .battle-canvas :is(.battle-career summary,.battle-supplies summary,.battle-pile){
   color:#fff3dd;background:#253440;border:0;border-radius:5px;box-shadow:none;text-shadow:none;filter:none
 }
@@ -218,7 +218,7 @@
 .art-preview .battle-canvas :is(.battle-career details,.battle-supplies details,.battle-stack)[open]>summary{
   color:#20252d;background:#ebd7ae
 }
-.art-preview :is(header,.cover,.role-page,.menu-view,.battle-canvas) button:enabled:hover:not(:where(.tarot-card,.choice,.ink-node,.shop-buy,[data-confirm-target])),
+.art-preview :is(header,.cover,.role-page,.menu-view,.battle-canvas) button:enabled:hover:not(:where(.tarot-card,.choice,.ink-node,.shop-buy,.combat-term,[data-confirm-target])),
 .art-preview .battle-canvas :is(.battle-career summary,.battle-supplies summary,.battle-pile):hover{
   color:#fff8ee;background:#3b5060
 }

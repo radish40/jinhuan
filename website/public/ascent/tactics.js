@@ -1,4 +1,5 @@
 import {card,forecast,incoming,intent,furyPower,sets,setCount,recipes,fusion,relics} from './game.js'
+import {combatTerms,termButton} from './combat-terms.js'
 
 export function badge(c){
   if(c.pollution)return ['curse','☣ 污染']
@@ -127,7 +128,12 @@ export function prediction(s,i,outcomes=forecast(s,i)){
 export function effects(s,enemy){
   const f=s.fight
   const tags=[]
-  function add(on,label,bad=false){if(on)tags.push(`<span class="${bad?'negative':'positive'}">${bad?'−':'+'} ${label}</span>`)}
+  function add(on,label,bad=false){
+    if(!on)return
+    const term=label.split(' ')[0]
+    const copy=Object.hasOwn(combatTerms,term)?termButton(term,label):label
+    tags.push(`<span class="${bad?'negative':'positive'}">${bad?'−':'+'} ${copy}</span>`)
+  }
   if(enemy){
     add(f.id===90,'逆影 · 每次攻击令敌攻 +3，上限 12；换轮复制余甲至多 10')
     add(f.armor,`护甲 ${f.armor} · 行动前清空`)

@@ -412,7 +412,7 @@ details+h3{margin-top:20px}
 .role-options [aria-pressed=true]{border-color:var(--job);color:var(--job);background:#161e24}
 .profession{display:flex;gap:9px 18px;align-items:center;flex-wrap:wrap;padding:12px 14px;border-left:3px solid var(--job);background:#171e22;margin:12px 0;border-radius:6px}
 .profession b,.profession summary{color:var(--job)}
-.profession button{padding:6px 10px;margin:3px;font-size:14px}
+.profession button:not(.combat-term){padding:6px 10px;margin:3px;font-size:14px}
 .profession details{font-size:13px;line-height:1.65}
 .profession summary{cursor:pointer}
 .v0{color:#9cdd91}.v1{color:#ffac7d}.v2{color:#95d9ff}
@@ -597,6 +597,19 @@ article:has(.last-bet){background:linear-gradient(150deg,#401b1c,#141519 65%)}
 .battle-conditions span{padding:0 3px;border:1px solid #c0a68965;border-radius:3px;background:#242330e8;color:#ece1cd;font-size:10px}
 .battle-conditions span:is([data-effect="中毒"],[data-effect="易伤"],[data-effect="附身"]){border-color:#b57ea7;color:#f3b5d7}
 .battle-conditions span[data-effect="中毒"]{border-color:#83a66f;color:#c5e9a7;background:#243f33}
+article .combat-term:is(button,button:hover,button:focus-visible){
+  padding:0 2px;margin:0;min-height:22px;border:0;background:transparent;color:inherit;
+  font:inherit;line-height:inherit;text-decoration:underline dotted;text-underline-offset:2px;pointer-events:auto
+}
+article .combat-term::after{content:' ⓘ';font-size:.85em}
+article .combat-term:focus-visible{outline:2px solid #f9d588;outline-offset:2px}
+.battle-mechanism span:has(.combat-term),.battle-conditions span:has(.combat-term){padding-block:0}
+.combat-term-dialog .term-copy{display:grid;gap:10px;margin-bottom:14px}
+.combat-term-dialog .term-copy p{color:inherit;font-size:15px;line-height:1.55}
+.combat-term-dialog .term-index{display:flex;flex-wrap:wrap;gap:7px}
+article .term-index .combat-term:is(button,button:hover,button:focus-visible){
+  min-height:42px;padding:4px 9px;background:#445958;color:#fbf2d9;text-decoration:none
+}
 .battle-intent{align-self:start;text-align:center;line-height:1.3;max-width:205px;color:#ffceb8;padding:3px 8px;
   border:1px solid #cb8d6d;background:#512c34f0;border-radius:7px;white-space:normal}
 .battle-intent small{display:block;color:#ffe0a7;font-size:9px;letter-spacing:.08em}
@@ -719,9 +732,14 @@ article:has(.last-bet){background:linear-gradient(150deg,#401b1c,#141519 65%)}
 .hand-preview .hand-inspect-notice{color:#faad9f;font-weight:700}
 .pixel-preview .hand-preview .hand-inspect-notice,.roses-preview .hand-preview .hand-inspect-notice{color:#713739}
 .battle-hand .card.hand-dragging{opacity:.50}
-.hand-preview{position:fixed;translate:-50% 0;z-index:20;box-sizing:border-box;width:min(233px,calc(100vw - 16px));max-height:45vh;overflow:hidden;
+.hand-preview{display:block;position:fixed;translate:-50% 0;z-index:20;box-sizing:border-box;width:min(233px,calc(100vw - 16px));max-height:45vh;overflow:hidden;
   padding:8px 11px;border:1px solid #aa8964;border-radius:7px;background:#211923f5;color:#ffebc8;box-shadow:0 6px 18px #100d18be;pointer-events:none}
 .hand-preview b{color:#ffe2a7;font-size:14px}.hand-preview p{white-space:pre-line;line-height:1.45;font-size:12px;color:#e9ddc9}
+.hand-preview .hand-terms{display:flex;gap:3px;flex-wrap:wrap;margin-bottom:3px}
+.hand-preview.hand-lowering .combat-term{pointer-events:none}
+article .hand-terms .combat-term:is(button,button:hover,button:focus-visible){
+  padding:2px 5px;min-height:30px;background:#29393e;color:#fbf2d9;font:700 11px/1.15 system-ui
+}
 .hand-arrow,.hand-ghost{position:fixed;top:0;left:0;z-index:21;pointer-events:none}
 .hand-arrow{height:4px;transform-origin:0 50%;background:repeating-linear-gradient(90deg,#eecb88 0 9px,transparent 9px 13px);filter:drop-shadow(0 1px 2px #231922)}
 .hand-arrow::after{content:"";position:absolute;right:0;top:-4px;border-block:6px solid transparent;border-left:10px solid #ffe4ad}
@@ -834,7 +852,7 @@ article:has(.last-bet){background:linear-gradient(150deg,#401b1c,#141519 65%)}
 .reference-skill-title,.summon-full,.reference-round{display:none}
 .profession .summon-actions,.profession .bury-actions{display:contents}
 .profession .bury-action small{color:inherit;font:inherit;letter-spacing:normal}
-.battle-career .profession button,.battle-career :is(.fury,.bankroll,.wager) button{min-height:34px;margin:0;padding:3px 7px;font-size:12px}
+.battle-career :is(.profession,.fury,.bankroll,.wager) button:not(.combat-term){min-height:34px;margin:0;padding:3px 7px;font-size:12px}
 .battle-career :is(.fury,.wager) p{flex:1 0 100%;font-size:11px;line-height:1.35;margin:0}
 .battle-career .profession details{position:relative}
 .battle-career .profession summary{padding:3px 7px;border:1px solid #9b7c5c;border-radius:4px;cursor:pointer;color:#f0d6a4}
@@ -849,7 +867,7 @@ article:has(.last-bet){background:linear-gradient(150deg,#401b1c,#141519 65%)}
 @media(max-width:540px){
   .battle-career{padding:4px 5px}
   .battle-career :is(.profession,.fury,.bankroll,.wager){gap:4px 6px}
-  .battle-career .profession button,.battle-career :is(.fury,.bankroll,.wager) button{min-height:38px;padding-inline:6px}
+  .battle-career :is(.profession,.fury,.bankroll,.wager) button:not(.combat-term){min-height:38px;padding-inline:6px}
   .battle-turn-controls{flex:1 1 100%;padding-right:106px}
 }
 .battle-popup.career-cue{display:grid;place-items:center;gap:3px;top:23%;min-width:76px;max-width:32%;translate:0 0;color:#f3d495;
