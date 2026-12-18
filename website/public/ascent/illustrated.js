@@ -8,7 +8,7 @@ import {currentEdition,isRoses,isPixel,pixelCard,pixelWorld,rosesCard,rosesWorld
 
 import {worldArt,arenaArt,combatArt} from './world-art.js'
 import {mirrorPixelOpponent} from './pixel-facing.js'
-import {sentinelStanceSprites} from './pixel-assets.js'
+import {palePixelBackdrops,sentinelStanceSprites} from './pixel-assets.js'
 export function heroArt(role,artPreview){
   return artPreview?worldArt(role):new URL(`./illustrations/hero-${role}.svg`,import.meta.url).href
 }
@@ -200,9 +200,11 @@ function enemyFigure(run,artPreview){
 export function battleStage(run,artPreview,backdrop=chapter(run.floor),surface){
   const job=roleOf(run),br=floorThemes[run.floor-1],name=roomName(run.room)
   const displayed=surface?combatArt:arenaArt
-  const backdropArt=isPixel()?pixelWorld(displayed[backdrop]):worldArt(displayed[backdrop])
+  const pale=artPreview&&isPixel()&&surface?.paleBackdrop
+  const backdropArt=isPixel()?pixelWorld(pale?palePixelBackdrops[0]:displayed[backdrop]):worldArt(displayed[backdrop])
+  const background=backdropArt?`<img class="${surface?'combat-painting':'arena-landscape'}" src="${backdropArt}" alt="" width="1600" height="900" draggable="false">`:''
   const scene=artPreview?
-    {name:chapters[backdrop],art:backdropArt?`<img class="${surface?'combat-painting':'arena-landscape'}" src="${backdropArt}" alt="" width="1600" height="900" draggable="false">`:''}:
+    {name:chapters[backdrop],art:pale?`<picture><source media="(max-width: 720px) and (orientation: portrait)" srcset="${pixelWorld(palePixelBackdrops[1])}">${background}</picture>`:background}:
     arenaLandscape(run.floor)
   const attrs=`data-chapter="${backdrop}" data-theme="${br?.[2]||'arch'}"${artPreview?` data-painted-world data-art-edition="${currentEdition()}"`:''}${artPreview&&isPixel()?' data-pixel-world':''} aria-label="第 ${run.floor} 层 · ${scene.name}"`
   const portrait=artPreview&&isPixel()&&job.id==='sentinel'
@@ -212,7 +214,7 @@ export function battleStage(run,artPreview,backdrop=chapter(run.floor),surface){
       <button type="button" class="arena-confirm-target" data-confirm-target="hero" aria-label="对自己出牌" hidden>确认出牌</button></div>
     <div class="arena-unit enemy">${enemyFigure(run,artPreview)}
       <button type="button" class="arena-confirm-target" data-confirm-target="enemy" aria-label="对敌人出牌" hidden>确认出牌</button></div>`
-  return surface?`<section class="ascent-arena battle-board battle-canvas" ${attrs}>
+  return surface?`<section class="ascent-arena battle-board battle-canvas" ${attrs}${pale?' data-pale-backdrop':''}>
     ${scene.art}<button type="button" class="battle-menu-toggle" data-act="combatMenu" aria-label="打开战斗菜单" aria-haspopup="dialog" aria-expanded="false">菜单</button>${surface.supplies}${surface.ribbon||''}
     <div class="battle-zone"><p class="arena-title">${scene.name}</p>${battleHud(run,name,artPreview,true,surface.mobileEnergy)}
       <div class="battle-actors">${actors}${battleCompany(run,artPreview)}</div>

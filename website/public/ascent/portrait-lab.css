@@ -72,11 +72,16 @@
   gap:4px 7px;padding:4px var(--reference-edge) max(8px,1.7dvh);
   background:var(--reference-ui);border-top:1px solid var(--reference-border)
  }
+ :host([data-battle-focus]) .portrait-lab [data-pale-backdrop] .battle-table{
+  background:#dddbce80;border-top-color:#727c714d
+ }
  :host([data-battle-focus]) .portrait-lab .battle-canvas .battle-career{
   grid-area:1/1/2/-1;align-self:stretch;display:flow-root;
   min-height:46px;margin:0;padding:2px 0 5px;border-bottom:1px solid var(--reference-border)
  }
  .portrait-lab .battle-career .reference-skill-title{display:block;float:left;font-size:11px;color:#e8dac1;padding:0 5px 3px 0}
+ .portrait-lab [data-pale-backdrop] .battle-career{border-bottom-color:#727c714d}
+ .portrait-lab [data-pale-backdrop] .battle-career :is(.reference-skill-title,.profession>b){color:var(--courtyard-ink)}
  .portrait-lab .battle-canvas .battle-career :is(.profession,.bankroll,.wager,.fury){line-height:1.2}
  .portrait-lab .battle-canvas .battle-career .profession{display:block}
  .portrait-lab .battle-career .profession>b{display:block;min-height:18px;text-align:right;font-size:10px;color:#e8dac1}

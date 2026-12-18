@@ -8,6 +8,7 @@ const portraitLayout=params.get('layout')==='portrait'
 setEdition(edition)
 const screen=params.get('demo')
 const backdrop=Number(params.get('backdrop')??0)
+const paleBackdrop=edition==='pixel'&&!params.has('backdrop')&&params.get('background')!=='stage'
 const boss=params.has('boss')?Number(params.get('boss')):undefined
 const demo=['roles','battle','loot','reward'].includes(screen)?{screen,role:params.get('role'),backdrop:[0,1,2,3].includes(backdrop)?backdrop:0,boss:Number.isInteger(boss)&&boss>=0&&boss<48?boss:undefined,opening:params.get('opening')==='1',reference:portraitLayout&&params.get('reference')==='1'}:undefined
 for(const name of ['bright','roses','pixel']){
@@ -42,5 +43,5 @@ if(portraitLayout)compareLayout.searchParams.delete('layout')
 else compareLayout.searchParams.set('layout','portrait')
 if(!demo)compareLayout.searchParams.set('resume','1')
 mount(document.querySelector('main'),'preview',undefined,undefined,undefined,{
-  artPreview:params.get('skin')!=='classic',demo,resume:params.get('resume')==='1',portraitLayout,compareLayout:compareLayout.href
+  artPreview:params.get('skin')!=='classic',demo,resume:params.get('resume')==='1',portraitLayout,compareLayout:compareLayout.href,paleBackdrop
 })

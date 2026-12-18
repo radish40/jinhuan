@@ -74,6 +74,23 @@
 
 /* Backgrounds support the battle; the same continuous surface extends behind the hand. */
 .pixel-preview .battle-canvas .combat-painting{image-rendering:pixelated;opacity:.56;object-position:center 57%}
+.pixel-preview .battle-canvas[data-pale-backdrop]{--courtyard-ink:#283638;background:#c9c8bc;color:var(--courtyard-ink)}
+.pixel-preview [data-pale-backdrop] .combat-painting{opacity:1;object-position:center}
+.pixel-preview [data-pale-backdrop] .battle-supplies,
+.pixel-preview [data-pale-backdrop] .battle-supplies .gold,
+.pixel-preview [data-pale-backdrop] .reference-round,
+.pixel-preview [data-pale-backdrop] .overhead-hud .battle-ticker,
+.pixel-preview [data-pale-backdrop] .hand-tip,
+.pixel-preview [data-pale-backdrop] .battle-turn-controls .battle-forecast{
+  color:var(--courtyard-ink);text-shadow:none
+}
+.pixel-preview [data-pale-backdrop] .battle-turn-controls .battle-forecast.warns{color:#66312c}
+.pixel-preview [data-pale-backdrop] .battle-career :is(.profession>b,.tokens,.wager strong,.fury b,.fury p,.wager p),
+.pixel-preview [data-pale-backdrop] .battle-prompt :is(p,small){color:var(--courtyard-ink)}
+.pixel-preview [data-pale-backdrop] .arena-confirm-target{color:#fff0bb;text-shadow:0 1px 3px #201723,0 0 4px #201723}
+@media(max-width:980px){
+ .pixel-preview [data-pale-backdrop] .combat-right:is(:hover,:focus-within) .battle-forecast{background:#e1dccc}
+}
 .pixel-preview .battle-canvas .battle-zone{min-height:clamp(192px,34dvh,345px)}
 /* Companions stand on the near plane towards the opponent, in front of their owner. */
 .art-preview.pixel-preview .battle-canvas .battle-actors .battle-company{

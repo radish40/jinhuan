@@ -1,6 +1,6 @@
 import {card,roles} from './game.js'
 import {pixelCard,pixelWorld} from './art-edition.js'
-import {pixelCardIds} from './pixel-assets.js'
+import {palePixelBackdrops,pixelCardIds} from './pixel-assets.js'
 import {combatArt} from './world-art.js'
 import {chapters} from './keepers.js'
 const find=id=>document.getElementById(id)
@@ -14,6 +14,7 @@ function tile(title,src,href,label='用这个职业试战 →'){
 const mascot=pixelWorld('cover-emblem')
 if(mascot){const img=document.createElement('img');img.src=mascot;img.alt='';find('pixel-hero').prepend(img)}
 for(const r of roles){const art=pixelWorld(r.id);if(art)find('pixel-roles').append(tile(r.name,art,`./?skin=pixel&demo=battle&role=${r.id}`))}
+find('pixel-scenes').append(tile('浅雾石庭',pixelWorld(palePixelBackdrops[0]),'./?skin=pixel&demo=battle','试用淡色背景 →'))
 combatArt.forEach((name,i)=>{
   const art=pixelWorld(name)
   if(art)find('pixel-scenes').append(tile(chapters[i],art,`./?skin=pixel&demo=battle&backdrop=${i}`,'在此场景试战 →'))
