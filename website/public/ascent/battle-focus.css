@@ -21,10 +21,8 @@
   margin:0;width:100%;text-align:left;place-items:start;font-size:10px
 }
 :host([data-battle-focus]) .art-preview .battle-canvas .mobile-battle-energy{
-  display:flex;align-items:center;gap:4px;padding:3px 6px;min-width:50px;
-  color:#273534;background:#dfd2a4;border-radius:5px;font-size:11px;font-weight:700
+  display:flex;--energy-ball-size:12px
 }
-:host([data-battle-focus]) .art-preview .battle-canvas .mobile-battle-energy b{color:inherit;font-size:19px;line-height:1}
 :host([data-battle-focus]) .art-preview .battle-canvas :is(.combat-energy-center,.combat-left>.battle-orb-group){display:none}
 :host([data-battle-focus]) .art-preview .battle-canvas .battle-table{flex:none;padding:0 8px 4px}
 :host([data-battle-focus]) .art-preview .battle-canvas .battle-end{min-height:44px}

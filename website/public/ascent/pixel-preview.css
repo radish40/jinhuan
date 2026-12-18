@@ -83,15 +83,6 @@
 .pixel-preview .battle-canvas .battle-follower img{height:clamp(49px,6.6vw,94px);object-fit:contain}
 .pixel-preview .battle-follower b,.pixel-preview .battle-follower em{max-width:100%;text-shadow:none;background:#29373e;color:#f0e5ce;white-space:nowrap}
 .pixel-preview .combat-energy-center{display:flex;justify-content:center;position:relative;z-index:2;margin:3px auto 2px;pointer-events:none}
-.art-preview.pixel-preview .battle-canvas .combat-energy-center .battle-orb-group{
-  padding:3px 13px;min-width:120px;max-width:min(100%,250px);min-height:36px;gap:3px 8px;
-  border:0;background:#dfd2a4;color:#29363b;font-variant-numeric:tabular-nums;text-shadow:none
-}
-.pixel-preview .battle-energy-value{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;white-space:nowrap}
-.pixel-preview .battle-energy-value b{font-size:clamp(22px,2.2vw,30px);line-height:1;color:#222f33}
-.art-preview.pixel-preview .battle-canvas .combat-energy-center .battle-orb-group.empty{background:#c7b1a3}
-.pixel-preview .combat-energy-center .battle-orbs i{border-color:#776e54;background:#a69d80}
-.pixel-preview .combat-energy-center .battle-orbs i.lit{background:#576f5d;border-color:#576f5d}
 
 /* Use dark inks for every text state on the pale card, including dice predictions. */
 .pixel-preview.illustrated .tarot-card :is(.card-rule strong,.prediction,.prediction span,.roll-body small,.chance,.math-note,.upgrade-diff,.gold){color:#2d393c;text-shadow:none}

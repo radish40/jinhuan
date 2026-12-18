@@ -300,7 +300,8 @@ function battle(s,illustrated,artPreview,backdrop,opening){
   const handControl=`<div class="battle-hand" tabindex="0" aria-label="手牌，可横向滚动">${hand}</div>`
   const draw=pile('draw','牌堆',f.pile),discard=pile('discard','弃牌堆',f.discard)
   const centeredEnergy=artPreview&&isPixel()
-  const energy=`<span class="battle-orb-group${f.energy?'':' empty'}"${centeredEnergy?' role="status"':''}><span class="battle-energy-value">能量 <b data-battle-count="energy">${f.energy}</b></span><span class="battle-orbs" aria-hidden="true">${orbs}</span></span>`
+  const energyBalls=(mobile=false)=>`<span class="energy-ball-meter${mobile?' mobile-battle-energy':''}" role="img" aria-label="剩余能量 ${f.energy}，共 ${total} 格">${orbs}</span>`
+  const energy=centeredEnergy?energyBalls():`<span class="battle-orb-group${f.energy?'':' empty'}"><span>能量 <b data-battle-count="energy">${f.energy}</b></span><span class="battle-orbs" aria-hidden="true">${orbs}</span></span>`
   const turn=`<span class="battle-turn-controls"><small class="battle-forecast${damage?' warns':''}">${forecast}</small>${button('end','结束回合',0,playableNow?'battle-end':'battle-end ready')}</span>`
   const hint=`<p class="hand-tip"><span>点牌选定后点目标，或直接拖牌</span><span>点牌选定后点目标，长按查看效果</span></p>`
   return board(`<section class="battle-table" aria-label="出牌区">${career}${artPreview?
@@ -308,7 +309,7 @@ function battle(s,illustrated,artPreview,backdrop,opening){
     <div class="combat-controls"><div class="combat-left">${centeredEnergy?'':energy}${draw}</div>${handControl}<div class="combat-right">${turn}${discard}</div></div>
     ${hint}`:
     `${hint}${handControl}<div class="battle-table-bar">${draw}${energy}${discard}${turn}</div>`}
-  </section>`,artPreview?`<div class="mobile-battle-energy" role="status">能量 <b data-battle-count="energy">${f.energy}</b></div>`:'')+`<div class="battle-details">${challengeInfo(s)}${effects(s,false)}${effects(s,true)}${info}</div>`
+  </section>`,artPreview?energyBalls(true):'')+`<div class="battle-details">${challengeInfo(s)}${effects(s,false)}${effects(s,true)}${info}</div>`
 }
 function merchandise({kind,id}){
   if(kind==='card')return face(id)

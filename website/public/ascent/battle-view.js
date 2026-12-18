@@ -106,11 +106,12 @@ function renderState(stage,run,state){
   for(const [name,value] of Object.entries(values)){
     for(const el of table?.querySelectorAll(`[data-battle-count="${name}"]`)||[])el.textContent=value
   }
-  for(const orbs of table?.querySelectorAll('.battle-orbs')||[]){
+  for(const orbs of table?.querySelectorAll('.battle-orbs,.energy-ball-meter')||[]){
     const count=Math.max(3,state.paid+state.energy)
     if(orbs.childElementCount!==count)orbs.innerHTML='<i></i>'.repeat(count)
     for(const [i,orb] of [...orbs.children].entries())orb.classList.toggle('lit',i<state.energy)
-    orbs.parentElement.classList.toggle('empty',!state.energy)
+    if(orbs.classList.contains('energy-ball-meter'))orbs.setAttribute('aria-label',`剩余能量 ${state.energy}，共 ${count} 格`)
+    else orbs.parentElement.classList.toggle('empty',!state.energy)
   }
 }
 // Arena units are already centered with the CSS `translate` property. Animate

@@ -79,7 +79,16 @@
 .art-preview .battle-canvas .battle-hud-center{
   display:flex;flex-direction:column;justify-self:center;min-width:0;align-items:center;gap:3px
 }
-.mobile-battle-energy{display:none}
+.energy-ball-meter{
+  display:inline-flex;align-items:center;justify-content:flex-start;gap:4px;
+  min-height:18px;padding:0;border:0;background:none;box-shadow:none
+}
+.energy-ball-meter.mobile-battle-energy{display:none}
+.energy-ball-meter i{
+  display:block;flex:none;width:var(--energy-ball-size,clamp(12px,3.6vw,16px));aspect-ratio:1;
+  border:1px solid #787c7b;border-radius:50%;background:#909694
+}
+.energy-ball-meter i.lit{border-color:#bd934a;background:#f2ca61}
 .art-preview .battle-canvas .overhead-hud .battle-ticker{
   position:relative;inset:auto;justify-self:center;margin-top:24px;width:clamp(64px,18vw,190px);min-height:0;padding:1px 3px;
   color:#ffdfac;background:none;border:0;text-shadow:0 1px 4px #100c12,0 0 8px #100c12;font-size:11px;line-height:1.2;overflow-wrap:anywhere

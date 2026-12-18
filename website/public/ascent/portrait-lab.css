@@ -113,9 +113,7 @@
  :host([data-battle-focus]) .art-preview.portrait-lab .battle-canvas .combat-energy-center{
   display:flex;grid-area:2/1;justify-content:start;margin:0 0 0 8px
  }
- .portrait-lab .combat-energy-center .battle-energy-value{display:none}
- .portrait-lab .battle-canvas .combat-energy-center .battle-orb-group{min-width:0;padding:0;background:none}
- .portrait-lab .combat-energy-center .battle-orbs i{width:clamp(10px,3vw,16px);height:clamp(10px,3vw,16px)}
+ .portrait-lab .combat-energy-center .energy-ball-meter{--energy-ball-size:clamp(10px,3.4vw,16px)}
  .portrait-lab .battle-canvas .battle-stack .battle-pile{min-height:27px}
  .portrait-lab .arena-confirm-target{touch-action:manipulation}
 }
