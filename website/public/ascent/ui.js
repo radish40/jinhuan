@@ -479,7 +479,7 @@ function homePage(s,started,saved,close,illustrated,artPreview){
     </div>
   </section>`
 }
-export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,resume=false,edition=currentEdition(),onBattleFocus}={}) {
+export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,resume=false,edition=currentEdition(),onBattleFocus,portraitLayout=false,compareLayout}={}) {
   const pixel=artPreview&&edition==='pixel',roses=artPreview&&edition==='roses'
   const root=host.attachShadow({mode:'open'})
   const doc=host.ownerDocument
@@ -502,6 +502,12 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     const focusCss=doc.createElement('link')
     focusCss.rel='stylesheet';focusCss.href=new URL('./battle-focus.css',import.meta.url).href
     panel.before(focusCss)
+    if(portraitLayout){
+      const portraitCss=doc.createElement('link')
+      portraitCss.rel='stylesheet';portraitCss.href=new URL('./portrait-lab.css',import.meta.url).href
+      panel.before(portraitCss)
+      panel.classList.add('portrait-lab')
+    }
   }
   const disposeHand=bindBattleHand(panel)
   const viewport=host.closest('dialog')||doc.scrollingElement
@@ -560,6 +566,13 @@ export function mount(host,uid,close,onPlaying,challenge,{artPreview=false,demo,
     sheet.innerHTML=`<div class="combat-menu-head"><h2>战斗菜单</h2><button type="button" data-act="combatMenuClose" autofocus>返回战斗</button></div>`
     const nav=panel.querySelector(':scope > header nav')?.cloneNode(true)
     if(nav){nav.setAttribute('aria-label','战斗选项');sheet.append(nav)}
+    if(compareLayout){
+      const link=doc.createElement('a')
+      link.className='combat-layout-link'
+      link.href=compareLayout
+      link.textContent=portraitLayout?'切回原竖屏布局':'试用新竖屏布局'
+      sheet.append(link)
+    }
     const supplies=panel.querySelector('.battle-canvas > .battle-supplies')?.cloneNode(true)
     if(supplies)sheet.append(supplies)
     const warning=panel.querySelector(':scope > .status .warning')?.cloneNode(true)

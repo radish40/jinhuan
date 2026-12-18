@@ -4,6 +4,7 @@ import {rosesCardIds,rosesWorldIds} from './tarot-assets.js'
 import {pixelCardIds} from './pixel-assets.js'
 const params=new URLSearchParams(location.search)
 const edition=editionFromUrl(location.href)
+const portraitLayout=params.get('layout')==='portrait'
 setEdition(edition)
 const screen=params.get('demo')
 const backdrop=Number(params.get('backdrop')??0)
@@ -36,4 +37,10 @@ if(edition==='pixel'){
     status.textContent=`${pixelCardIds.length}/227 张像素插画，未重画的牌暂沿用明亮版插画`
   }
 }
-mount(document.querySelector('main'),'preview',undefined,undefined,undefined,{artPreview:params.get('skin')!=='classic',demo,resume:params.get('resume')==='1'})
+const compareLayout=new URL(location.href)
+if(portraitLayout)compareLayout.searchParams.delete('layout')
+else compareLayout.searchParams.set('layout','portrait')
+if(!demo)compareLayout.searchParams.set('resume','1')
+mount(document.querySelector('main'),'preview',undefined,undefined,undefined,{
+  artPreview:params.get('skin')!=='classic',demo,resume:params.get('resume')==='1',portraitLayout,compareLayout:compareLayout.href
+})

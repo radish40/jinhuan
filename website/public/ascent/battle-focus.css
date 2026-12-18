@@ -40,6 +40,7 @@
 .combat-menu .battle-supplies ul{position:static;width:auto;max-height:85px;overflow:auto;margin:4px 0 0;box-shadow:none}
 .combat-menu > details{margin-top:8px}
 .combat-menu summary{cursor:pointer}
+.combat-layout-link{display:block;width:max-content;max-width:100%;color:#efdbad;text-underline-offset:3px;margin:3px 0 9px}
 .combat-menu aside{display:block;border:0;padding:4px 0 0}
 .combat-menu p,.combat-menu li{color:#dbe2db}
 @media(orientation:landscape) and (max-height:540px){
