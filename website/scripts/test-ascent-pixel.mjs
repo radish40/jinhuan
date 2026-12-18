@@ -5,7 +5,7 @@ import {cardIds,create,practice,roles} from '../public/ascent/game.js'
 import {face} from '../public/ascent/ui.js'
 import {battleStage} from '../public/ascent/illustrated.js'
 import {withEdition,productionEdition,pixelWorld,editionFromUrl} from '../public/ascent/art-edition.js'
-import {pixelCardIds,pixelWorldIds} from '../public/ascent/pixel-assets.js'
+import {pixelCardIds,pixelWorldIds,sentinelStanceSprites} from '../public/ascent/pixel-assets.js'
 import {combatArt} from '../public/ascent/world-art.js'
 
 const assets=path=>readFileSync(new URL(`../public/ascent/${path}`,import.meta.url))
@@ -19,7 +19,7 @@ for(const id of pixelCardIds){
   hashes.add(createHash('sha256').update(bytes).digest('hex'))
 }
 assert.equal(hashes.size,pixelCardIds.length,'every card has distinct pixel art')
-for(const id of [...roles.map(r=>r.id),'cover-emblem','follower-bone','follower-ghost','follower-clay','follower-raven',...combatArt]){
+for(const id of [...roles.map(r=>r.id),'cover-emblem','follower-bone','follower-ghost','follower-clay','follower-raven',...combatArt,...sentinelStanceSprites]){
   assert.ok(pixelWorldIds.includes(id),id)
   assert.ok(pixelWorld(id))
   const bytes=assets(`pixel-world/${id}.${id.startsWith('combat-')?'webp':'png'}`)
@@ -40,6 +40,16 @@ const elite=drawnOpponent({...practiceState,room:{kind:'elite',id:7},fight:{...p
 assert.match(elite,/enemy-elite\.png/)
 assert.doesNotMatch(elite,/data-mirror-portrait/)
 assert.doesNotMatch(drawnOpponent(practiceState,'roses'),/data-mirror-portrait/)
+const sentinel=practice(create(42,'sentinel'),0)
+for(const stance of [undefined,0,1,2]){
+  sentinel.fight.stance=stance
+  const stage=withEdition('pixel',()=>battleStage(sentinel,true))
+  const shown=[...stage.matchAll(/<img class="arena-portrait" data-stance="(\d)"( hidden)? src="[^"]*\/pixel-world\/sentinel-(\w+)\.png/g)]
+  assert.equal(shown.length,3)
+  assert.deepEqual(shown.filter(([, ,hidden])=>!hidden).map(([,index,,name])=>[Number(index),'sentinel-'+name]),
+    [[stance??0,sentinelStanceSprites[stance??0]]])
+}
+assert.doesNotMatch(withEdition('roses',()=>battleStage(sentinel,true)),/data-stance=/)
 const canvas=withEdition('pixel',()=>battleStage(practiceState,true,0,{supplies:'',content:'<section class="battle-career"></section>'}))
 assert.match(canvas,/class="battle-hud overhead-hud"/)
 assert.match(canvas,/data-fighter="hero".*class="battle-gauge.*data-mechanism.*data-conditions.*data-fighter="enemy".*class="battle-gauge.*class="battle-intent".*data-conditions.*class="battle-actors".*class="battle-career"/s)

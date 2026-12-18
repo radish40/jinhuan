@@ -8,6 +8,7 @@ import {currentEdition,isRoses,isPixel,pixelCard,pixelWorld,rosesCard,rosesWorld
 
 import {worldArt,arenaArt,combatArt} from './world-art.js'
 import {mirrorPixelOpponent} from './pixel-facing.js'
+import {sentinelStanceSprites} from './pixel-assets.js'
 export function heroArt(role,artPreview){
   return artPreview?worldArt(role):new URL(`./illustrations/hero-${role}.svg`,import.meta.url).href
 }
@@ -204,7 +205,10 @@ export function battleStage(run,artPreview,backdrop=chapter(run.floor),surface){
     {name:chapters[backdrop],art:backdropArt?`<img class="${surface?'combat-painting':'arena-landscape'}" src="${backdropArt}" alt="" width="1600" height="900" draggable="false">`:''}:
     arenaLandscape(run.floor)
   const attrs=`data-chapter="${backdrop}" data-theme="${br?.[2]||'arch'}"${artPreview?` data-painted-world data-art-edition="${currentEdition()}"`:''}${artPreview&&isPixel()?' data-pixel-world':''} aria-label="第 ${run.floor} 层 · ${scene.name}"`
-  const actors=`<div class="arena-unit hero"><img class="arena-portrait" src="${heroArt(job.id,artPreview)}" alt="" width="512" height="576" draggable="false">
+  const portrait=artPreview&&isPixel()&&job.id==='sentinel'
+    ?sentinelStanceSprites.map((name,i)=>`<img class="arena-portrait" data-stance="${i}"${i===(run.fight.stance??0)?'':' hidden'} src="${pixelWorld(name)}" alt="" width="178" height="170" draggable="false">`).join('')
+    :`<img class="arena-portrait" src="${heroArt(job.id,artPreview)}" alt="" width="512" height="576" draggable="false">`
+  const actors=`<div class="arena-unit hero">${portrait}
       <button type="button" class="arena-confirm-target" data-confirm-target="hero" aria-label="对自己出牌" hidden>确认出牌</button></div>
     <div class="arena-unit enemy">${enemyFigure(run,artPreview)}
       <button type="button" class="arena-confirm-target" data-confirm-target="enemy" aria-label="对敌人出牌" hidden>确认出牌</button></div>`

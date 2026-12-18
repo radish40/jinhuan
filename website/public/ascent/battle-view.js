@@ -38,7 +38,7 @@ function mechanism(run,state){
   switch(run.role){
     case 'gambler':return [['筹码',state.chips],['必胜',state.fix],['加注',state.raising?'已押':'待押']]
     case 'berserker':return [['血怒',`${state.fury}/12`]]
-    case 'sentinel':return [['架势',stanceNames[state.stance]]]
+    case 'sentinel':return [['架势',stanceNames[state.stance??0]]]
     case 'alchemist':return [['蒸馏',state.mix.length?state.mix.map(i=>materials[i]).join(' · '):'0/3']]
     case 'pact':return [['契约',state.debts.map(d=>`${d.due} 回合 · ${d.n} 能`).join(' / ')||'无欠款'],['附身',state.haunts]]
     case 'magician':return [['袖藏',`${state.sleeve}/3`]]
@@ -77,6 +77,11 @@ function statuses(state,side){
 }
 function renderState(stage,run,state){
   if(!state)return
+  if(run.role==='sentinel'){
+    for(const portrait of stage.querySelectorAll('.arena-portrait[data-stance]')){
+      portrait.hidden=Number(portrait.dataset.stance)!==(state.stance??0)
+    }
+  }
   for(const [side,hp,max,armor] of [['hero',state.player,state.playerMax,state.block],['enemy',state.enemy,state.enemyMax,state.armor]]){
     const fighter=stage.querySelector(`[data-fighter="${side}"]`)
     if(!fighter)continue
@@ -217,7 +222,7 @@ export function playBattlePresentation(stage,run,tape,action,source,{speed=1,sig
       {opacity:1,scale:1,translate:'-50% -5px',offset:.68},{opacity:0,scale:.97,translate:'-50% -15px'}],390,true)
   }
   function moveHero(move,ms=360){
-    const actor=hero?.querySelector('.arena-portrait')
+    const actor=hero?.querySelector('.arena-portrait:not([hidden])')
     return animate(actor,actorMotion(move),ms)
   }
   function show(state){renderState(stage,run,state);showing=state}
@@ -444,6 +449,7 @@ export function playBattlePresentation(stage,run,tape,action,source,{speed=1,sig
           await careerCue('chips',action==='raise'&&initial.raising?'撤销加注':actions[action])
         }else if(action==='stance'){
           const stance=tape.end?.stance??initial.stance
+          if(quiet&&stance!==initial.stance)show({...showing,stance})
           void moveHero('stance'+stance)
           await careerCue('stance',stanceNames[stance],'hero',['guard','parry','break'][stance])
         }else if(action==='burst'||action==='drain'){
